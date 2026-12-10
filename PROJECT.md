@@ -9,7 +9,7 @@
 ## 1. Thông tin chung `[CHỐT — từ đề test]`
 
 - **Đơn vị ra đề:** Se7en Game Studio (`hcns@se7engamestudio.com`)
-- **Thời gian thực hiện:** 3 ngày kể từ ngày nhận đề
+- **Thời gian thực hiện:** 3 ngày — **HẠN NỘP: NGÀY MAI (2026-12-12)** `[CHỐT — nhớ nhắc trước khi nộp: kiểm tra chế độ xoay chuột, build Windows & push Git]`
 - **Repo đề gốc:** `https://github.com/marche1115/unitybasetest.git` (nhánh `master`)
 - **Repo cá nhân nộp bài:** `https://github.com/buituanthanh02/Se7en.git` (nhánh `main`) `[FILE]`
 - **Đầu ra bắt buộc:**
@@ -58,28 +58,28 @@
 ## 5. Yêu cầu chức năng `[CHỐT — từ đề test]`
 
 ### 5.1. Map & Mục tiêu màn chơi
-- [ ] Tạo map gồm 2 phòng `1.fbx` và `2.fbx` kết nối với nhau.
-- [ ] Nhiệm vụ của nhân vật: xuất phát từ **vị trí tủ đồ phòng `1.fbx`**, vượt qua map đến **cuối ống thông gió phòng `2.fbx`**.
+- [x] Tạo map gồm 2 phòng `1.fbx` và `2.fbx` kết nối với nhau (`SampleScene.unity`, đã bật `addCollider = true`).
+- [x] Nhiệm vụ của nhân vật: xuất phát từ **vị trí tủ đồ phòng `1.fbx`**, vượt qua map đến **cuối ống thông gió phòng `2.fbx`** (`Gameplay/Room2_VentGoal` -> `GoalZone`).
 
 ### 5.2. Nhân vật `Char9` & Di chuyển
-- [ ] Tạo nhân vật `Char9` có thể di chuyển tự do trong map bằng các phím **`WASD`**.
-- [ ] Nhân vật có thể **Jump** bằng phím **`Space`**.
-- [ ] Chạy đầy đủ animation theo hành động: **`Run`**, **`Idle`**, **`Jump`**, **`Interact`**, **`Death`**.
+- [x] Tạo nhân vật `Char9` (`Player_Char9.prefab`) có thể di chuyển tự do trong map bằng các phím **`WASD`**.
+- [x] Nhân vật có thể **Jump** bằng phím **`Space`** (có coyote time, cấu hình trong `DefaultPlayerConfig.asset`).
+- [x] Chạy đầy đủ animation theo hành động: **`Run`**, **`Idle`**, **`Jump`**, **`Interact`**, **`Death`** (đã cấu hình 5 clip Mixamo Humanoid + Loop/Bake Into Pose và gắn đủ 5/5 vào `Char9Animator.controller`).
 
 ### 5.3. Camera (Góc nhìn thứ 3)
-- [ ] **Free Camera** luôn follow theo nhân vật theo góc nhìn thứ 3.
-- [ ] **Hold và di chuyển chuột trái** để xoay (rotate) camera.
+- [x] **Free Camera** (`ThirdPersonFreeCamera.cs`) luôn follow theo nhân vật theo góc nhìn thứ 3 (có chống xuyên tường & rung màn hình).
+- [x] Khóa & ẩn chuột (`CursorLockMode.Locked`) xoay 360° thoải mái kiểu Roblox (giữ `Alt` hiện chuột nhanh; tự mở chuột khi `Esc` Pause / Death / Win) + có sẵn công tắc **Giữ chuột trái xoay cam (Đề gốc)** trong Pause Panel.
 
 ### 5.4. Hệ thống Tương tác (Cửa & Nút bấm)
-- [ ] Khi nhân vật đứng cạnh các vật thể có thể tương tác (**Cửa**, **Nút bấm**) → xuất hiện **UI icon tương tác**.
-- [ ] **Bấm chuột trái vào UI icon** để tương tác với vật thể đó (nhân vật chạy animation `Interact`).
-- [ ] Tại các **ống thông gió** có các **cửa ở trạng thái đóng**: `Char9` phải di chuyển đến sát cửa để tương tác mở cửa.
-- [ ] Tại phòng `2.fbx`, có các **bậc platform được thu gọn**: `Char9` phải di chuyển đến sát **nút bấm** để tương tác mở các bậc platform ra.
-- [ ] Qua các platform đã mở ra đó, `Char9` có thể vượt qua phòng `2.fbx`.
+- [x] Khi nhân vật đứng cạnh các vật thể có thể tương tác (**Cửa**, **Nút bấm**) → hiện **World-Space ProximityPrompt** (`WorldInteractPrompt.cs`) nổi trực tiếp 3D trên vật thể kèm ô phím `[F]`, hiệu ứng bung nảy & âm thanh pop nhẹ kiểu Roblox.
+- [x] Hỗ trợ cả **bấm phím `F`** lẫn **bấm chuột trái vào World-Space UI icon** để tương tác ngay lập tức (0ms delay âm thanh, khóa di chuyển trong `0.85s` đến khi animation `Interact` 3.0x xong).
+- [x] Tại các **ống thông gió** có các **cửa ở trạng thái đóng** (`Room1/Cube_004`, `Room1/Cube_004_1.001`, `Room2/Cube_8.058`, `Room2/Cube_8.059` → `VentDoor.cs` trượt thẳng lên World `+Y` + bụi đất cát rơi + rung cam + SFX).
+- [x] Tại phòng `2.fbx`, có **3 bậc platform được thu gọn** (`Cube_8.062..064` → `RetractablePlatform.cs`): `Char9` di chuyển đến sát **nút bấm** (`Cube_8.060` → `PlatformButton.cs`) để tương tác mở ra.
+- [x] Qua các platform đã mở ra đó, `Char9` vượt qua phòng `2.fbx`, mở cửa cuối `Cube_8.059` bước lên **Bục & Cổng ánh sáng Chiến thắng (`FinishGate_Visual` + `Room2_VentGoal`)**.
 
 ### 5.5. Bẫy, Death & Reset
-- [ ] `Char9` sẽ **`Death`** khi chạm vào **bẫy** hoặc **rơi xuống vực** ở phòng `2.fbx`.
-- [ ] Tạo button **`Reset`**: khi click button **`Reset`** sẽ **load lại scene**.
+- [x] `Char9` sẽ **`Death`** khi chạm vào **bẫy** (`Trap_TeaTable`, `Trap_Table2`) hoặc **rơi xuống vực** (`Room2_FallPit`) ở phòng `2.fbx` (`HazardZone.cs` + `PlayerHealth.cs`).
+- [x] Tạo button **`Reset`** (`HUD_Canvas/ResetButton` → `HudController.cs`): click sẽ reset `Time.timeScale = 1f` và load lại scene.
 
 ---
 
@@ -141,3 +141,5 @@ Assets/
 | Mã | Việc | Nhánh | Trạng thái | Bậc kiểm | Ghi chú |
 |---|---|---|---|---|---|
 | 000 | Setup Unity MCP, `PROJECT.md`, skill & kéo 6 asset thật (LFS) | `main` | Xong | V2 | Nền móng sạch, Console 0 lỗi |
+| 001 | Toàn bộ phần cơ bản (Map 2 phòng, `Char9` + 5 Anim, Camera 360°/Hold, World-Space `[F]`, 4 Cửa, Nút + 3 Platform, Bẫy/Vực, Reset, 9 SFX, 4 VFX, Pause HUD) | `001-core-gameplay-complete` | Xong | V2 | Chốt mốc cơ bản trước khi đánh bóng visual |
+| 002 | Nâng cấp Visual, Ánh sáng, Post-Processing, Môi trường & Game Feel | `002-visual-polish` | Plan | V2+V3 | Tập trung tạo điểm nhấn vượt trội bài test (hạn ngày mai 2026-12-12) |

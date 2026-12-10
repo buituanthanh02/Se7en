@@ -1,0 +1,78 @@
+using UnityEngine;
+
+namespace Se7en.Audio
+{
+    /// <summary>
+    /// Quản lý phát toàn bộ hiệu ứng âm thanh (SFX) với độ trễ 0ms và lưu Master Volume vào PlayerPrefs.
+    /// </summary>
+    [RequireComponent(typeof(AudioSource))]
+    public class AudioManager : MonoBehaviour
+    {
+        private const string VolumePrefKey = "Se7en_MasterVolume";
+
+        public static AudioManager Instance { get; private set; }
+
+        [Header("Danh sách SFX (Roblox 3-Tier Audio)")]
+        [SerializeField] private AudioClip promptPopClip;
+        [SerializeField] private AudioClip footstepClip;
+        [SerializeField] private AudioClip jumpClip;
+        [SerializeField] private AudioClip interactClickClip;
+        [SerializeField] private AudioClip doorOpenClip;
+        [SerializeField] private AudioClip platformSlideClip;
+        [SerializeField] private AudioClip deathClip;
+        [SerializeField] private AudioClip winClip;
+        [SerializeField] private AudioClip uiClickClip;
+
+        private AudioSource _sfxSource;
+        private float _masterVolume = 0.85f;
+
+        public float MasterVolume => _masterVolume;
+
+        private void Awake()
+        {
+            Instance = this;
+            _sfxSource = GetComponent<AudioSource>();
+            _sfxSource.playOnAwake = false;
+            _sfxSource.spatialBlend = 0f;
+
+            _masterVolume = PlayerPrefs.GetFloat(VolumePrefKey, 0.85f);
+            AudioListener.volume = _masterVolume;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        public void SetMasterVolume(float volume)
+        {
+            _masterVolume = Mathf.Clamp01(volume);
+            AudioListener.volume = _masterVolume;
+            PlayerPrefs.SetFloat(VolumePrefKey, _masterVolume);
+        }
+
+        public void PlayPromptPop() => PlayClip(promptPopClip, 0.45f, Random.Range(0.97f, 1.05f));
+        public void PlayFootstep() => PlayClip(footstepClip, 0.45f, Random.Range(0.92f, 1.08f));
+        public void PlayJump() => PlayClip(jumpClip, 0.7f, Random.Range(0.95f, 1.05f));
+        public void PlayInteractClick() => PlayClip(interactClickClip, 0.85f, 1f);
+        public void PlayDoorOpen() => PlayClip(doorOpenClip, 0.92f, 1f);
+        public void PlayPlatformSlide() => PlayClip(platformSlideClip, 0.78f, Random.Range(0.96f, 1.04f));
+        public void PlayDeath() => PlayClip(deathClip, 0.95f, 1f);
+        public void PlayWin() => PlayClip(winClip, 0.95f, 1f);
+        public void PlayUiClick() => PlayClip(uiClickClip, 0.65f, 1f);
+
+        private void PlayClip(AudioClip clip, float volumeScale, float pitch)
+        {
+            if (clip == null || _sfxSource == null)
+            {
+                return;
+            }
+
+            _sfxSource.pitch = pitch;
+            _sfxSource.PlayOneShot(clip, volumeScale);
+        }
+    }
+}

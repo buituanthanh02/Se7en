@@ -84,6 +84,7 @@ Chat mới không nhớ ngữ cảnh cũ. Trước khi đề xuất hay sửa b�
 - Trước khi giao: đối chiếu **(1) yêu cầu đề bài & người làm** và **(2) quy tắc trong skill này + `PROJECT.md`**.
 - Mục tiêu **tự tin ≥ 80%**, tối đa **3 vòng tự sửa**. Nếu vẫn kẹt hoặc gặp **2 lần lỗi biên dịch liên tiếp chưa rõ nguyên nhân** → **dừng lại**, báo rõ đã thử gì, kẹt đâu, đề xuất phương án. Không thử lại y nguyên.
 - Khi báo xong: nêu ngắn gọn **đã làm · tệp đổi · mức tự tin · danh sách đã kiểm / chưa kiểm · mục "Bạn cần hiểu" · việc tiếp theo**.
+- **Không bắt buộc quay/chụp ảnh (`[CHỐT]`):** chỉ chụp ảnh qua MCP khi cần tự debug hoặc khi người làm yêu cầu riêng.
 
 ---
 

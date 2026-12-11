@@ -190,6 +190,20 @@ namespace Se7en.Hazards
             }
         }
 
+        /// <summary>
+        /// Đẩy nhẹ Vignette trên bản clone runtime khi hazard động quét sát người chơi (chỉ hoạt động khi đang sống).
+        /// </summary>
+        public void SetProximityVignetteBoost(float extraIntensity)
+        {
+            if (_isDead || _hasWon || _runtimeVignette == null)
+            {
+                return;
+            }
+
+            float target = Mathf.Clamp01(_baseVignetteIntensity + Mathf.Max(0f, extraIntensity));
+            _runtimeVignette.intensity.Override(target);
+        }
+
         public void Win()
         {
             if (_isDead || _hasWon)

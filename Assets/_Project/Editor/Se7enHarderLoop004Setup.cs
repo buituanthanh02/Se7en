@@ -323,6 +323,32 @@ namespace Se7en.EditorTools
             Debug.Log("[Se7en004-P1] Hoàn tất Step 3: 2 hazard động Ngày 2 Phòng 1 + 1 hazard động & 1 sàn tia nhấp nháy (PulsingHazard) Ngày 2 Phòng 2.");
         }
 
+        [MenuItem("Tools/Se7en/004 Step 4 - P2 Proximity FX")]
+        public static void ApplyP2ProximityEffects()
+        {
+            const string playerPrefabPath = "Assets/_Project/Prefabs/Player_Char9.prefab";
+            GameObject prefabAsset = AssetDatabase.LoadAssetAtPath<GameObject>(playerPrefabPath);
+            if (prefabAsset != null)
+            {
+                GameObject contents = PrefabUtility.LoadPrefabContents(playerPrefabPath);
+                if (contents.GetComponent<HazardProximityEffect>() == null)
+                {
+                    contents.AddComponent<HazardProximityEffect>();
+                }
+                PrefabUtility.SaveAsPrefabAsset(contents, playerPrefabPath);
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+
+            PlayerHealth health = Object.FindObjectOfType<PlayerHealth>();
+            if (health != null && health.GetComponent<HazardProximityEffect>() == null)
+            {
+                health.gameObject.AddComponent<HazardProximityEffect>();
+            }
+
+            SaveSceneAndAssets();
+            Debug.Log("[Se7en004-P2] Hoàn tất Step 4: Gắn HazardProximityEffect lên Player_Char9 prefab & scene instance.");
+        }
+
         private static GameObject CreateOrUpdatePulsingHazardPrefab()
         {
             EnsureFolders();

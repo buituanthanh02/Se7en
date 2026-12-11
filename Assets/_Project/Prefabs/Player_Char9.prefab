@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 4737591964032870508}
   - component: {fileID: 1363738001164828691}
   - component: {fileID: 3885062319509441370}
+  - component: {fileID: 5430906847633163190}
   m_Layer: 0
   m_Name: Player_Char9
   m_TagString: Player
@@ -127,6 +128,36 @@ MonoBehaviour:
   playerAnimation: {fileID: 4737591964032870508}
   deathVfxPrefab: {fileID: 2072151055343034495, guid: 6f9ac33b3924c424e927d42d893cec22, type: 3}
   winVfxPrefab: {fileID: 6235790262655536533, guid: cbeb3a450a512ca42a085435f148d58e, type: 3}
+  deathSlowMoScale: 0.3
+  deathSlowMoDuration: 0.3
+  deathPanelDelayAfterSlowMo: 0.12
+  deathVignetteIntensity: 0.45
+  deathSaturationDrop: 25
+  postProcessVolume: {fileID: 0}
+--- !u!114 &5430906847633163190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7663590608990397212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46bf8e9a063f60e4f986fa92bbd82534, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  groundedRadius: 0.5
+  airRadius: 0.3
+  groundedAlpha: 0.5
+  airAlpha: 0.3
+  maxHeightForScale: 1.5
+  maxRayDistance: 12
+  surfaceOffset: 0.025
+  rayOriginHeight: 0.45
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  shadowTint: {r: 0.03, g: 0.05, b: 0.08, a: 1}
 --- !u!1 &7907330135776834104
 GameObject:
   m_ObjectHideFlags: 0

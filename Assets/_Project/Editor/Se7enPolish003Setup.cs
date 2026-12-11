@@ -1,8 +1,13 @@
 using Se7en.CameraSystem;
+using Se7en.Hazards;
+using Se7en.UI;
+using Se7en.Visuals;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Se7en.EditorTools
 {
@@ -181,6 +186,76 @@ namespace Se7en.EditorTools
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log("[Se7en003-P1Vista] Hoàn tất Finish Vista: dời FINISH ra x=-9.50, cầu nối 8.45m + quảng trường 5.4x5.4m + 2 dải dẫn đường + đèn ấm #FFB86B.");
+        }
+
+        [MenuItem("Tools/Se7en/003 Step 3 - P1 DropShadow DeathFX")]
+        public static void ApplyP1DropShadowAndDeathFeedback()
+        {
+            // 1. Gắn DropShadowRing vào Prefab Player_Char9 để scene & prefab đồng bộ
+            const string playerPrefabPath = "Assets/_Project/Prefabs/Player_Char9.prefab";
+            GameObject prefabAsset = AssetDatabase.LoadAssetAtPath<GameObject>(playerPrefabPath);
+            if (prefabAsset != null)
+            {
+                GameObject contents = PrefabUtility.LoadPrefabContents(playerPrefabPath);
+                if (contents.GetComponent<DropShadowRing>() == null)
+                {
+                    contents.AddComponent<DropShadowRing>();
+                }
+                PrefabUtility.SaveAsPrefabAsset(contents, playerPrefabPath);
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+
+            // Đảm bảo instance trên scene có DropShadowRing & nối PostProcessVolume cho PlayerHealth
+            PlayerHealth health = Object.FindObjectOfType<PlayerHealth>();
+            PostProcessVolume ppv = Object.FindObjectOfType<PostProcessVolume>();
+            if (health != null)
+            {
+                if (health.GetComponent<DropShadowRing>() == null)
+                {
+                    health.gameObject.AddComponent<DropShadowRing>();
+                }
+
+                if (ppv != null)
+                {
+                    SerializedObject hSo = new SerializedObject(health);
+                    hSo.FindProperty("postProcessVolume").objectReferenceValue = ppv;
+                    hSo.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
+
+            // 2. Tạo DeathFlashOverlay trên HUD_Canvas (raycastTarget = false, nằm dưới các panel/nút)
+            GameObject hudCanvas = GameObject.Find("HUD_Canvas");
+            HudController hud = Object.FindObjectOfType<HudController>();
+            if (hudCanvas != null && hud != null)
+            {
+                Transform existing = hudCanvas.transform.Find("DeathFlashOverlay");
+                GameObject overlayObj = existing != null ? existing.gameObject : new GameObject("DeathFlashOverlay");
+                overlayObj.transform.SetParent(hudCanvas.transform, false);
+                overlayObj.transform.SetSiblingIndex(0);
+
+                RectTransform rect = overlayObj.GetComponent<RectTransform>();
+                if (rect == null) rect = overlayObj.AddComponent<RectTransform>();
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = Vector2.zero;
+                rect.offsetMax = Vector2.zero;
+
+                Image img = overlayObj.GetComponent<Image>();
+                if (img == null) img = overlayObj.AddComponent<Image>();
+                img.color = new Color(1.0f, 0.231f, 0.188f, 0f);
+                img.raycastTarget = false;
+                img.enabled = false;
+
+                SerializedObject hudSo = new SerializedObject(hud);
+                hudSo.FindProperty("deathFlashOverlay").objectReferenceValue = img;
+                hudSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            Scene scene = SceneManager.GetActiveScene();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Se7en003-P1Feel] Hoàn tất DropShadowRing (Player_Char9) & Death Feedback (Flash đỏ + Slow-mo + Vignette/Desaturation).");
         }
 
         private static Material CreateOrUpdateWarmGlowMaterial()

@@ -1,3 +1,4 @@
+using System.Collections;
 using Se7en.Audio;
 using Se7en.CameraSystem;
 using Se7en.Hazards;
@@ -39,7 +40,20 @@ namespace Se7en.UI
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button pauseResetButton;
 
+        [Header("Death Feedback (Viền đỏ Flash)")]
+        [Tooltip("Lớp phủ viền đỏ khi nhân vật chạm bẫy (raycastTarget = false).")]
+        [SerializeField] private Image deathFlashOverlay;
+
+        [Tooltip("Màu flash đỏ viền màn hình (#FF3B30).")]
+        [SerializeField] private Color deathFlashColor = new Color(1.0f, 0.231f, 0.188f, 0.72f);
+
+        [Tooltip("Thời lượng flash viền đỏ khi chết (giây thực).")]
+        [SerializeField] private float deathFlashDuration = 0.22f;
+
         private bool _isPaused;
+        private Coroutine _deathFlashRoutine;
+        private Texture2D _edgeVignetteTexture;
+        private Sprite _edgeVignetteSprite;
 
         private void OnEnable()
         {
@@ -55,9 +69,12 @@ namespace Se7en.UI
 
             if (playerHealth != null)
             {
+                playerHealth.OnDeathImpactStarted += HandleDeathImpactStarted;
                 playerHealth.OnDied += HandlePlayerDied;
                 playerHealth.OnWon += HandlePlayerWon;
             }
+
+            ThirdPersonFreeCamera.OnCameraModeChanged += HandleExternalCameraModeChanged;
         }
 
         private void OnDisable()
@@ -74,9 +91,12 @@ namespace Se7en.UI
 
             if (playerHealth != null)
             {
+                playerHealth.OnDeathImpactStarted -= HandleDeathImpactStarted;
                 playerHealth.OnDied -= HandlePlayerDied;
                 playerHealth.OnWon -= HandlePlayerWon;
             }
+
+            ThirdPersonFreeCamera.OnCameraModeChanged -= HandleExternalCameraModeChanged;
         }
 
         private void Start()
@@ -94,6 +114,8 @@ namespace Se7en.UI
 
             if (statusPanel != null) statusPanel.SetActive(false);
             if (pausePanel != null) pausePanel.SetActive(false);
+
+            InitDeathFlashOverlay();
 
             if (freeCamera != null)
             {
@@ -213,9 +235,105 @@ namespace Se7en.UI
             SceneManager.LoadScene(current.buildIndex);
         }
 
+        private void HandleExternalCameraModeChanged(bool requireHold)
+        {
+            if (holdLeftMouseToggle != null)
+            {
+                holdLeftMouseToggle.SetIsOnWithoutNotify(requireHold);
+            }
+        }
+
+        private void InitDeathFlashOverlay()
+        {
+            if (deathFlashOverlay == null) return;
+
+            deathFlashOverlay.raycastTarget = false;
+            if (deathFlashOverlay.sprite == null)
+            {
+                _edgeVignetteTexture = BuildRedEdgeVignetteTexture(128);
+                _edgeVignetteSprite = Sprite.Create(
+                    _edgeVignetteTexture,
+                    new Rect(0, 0, _edgeVignetteTexture.width, _edgeVignetteTexture.height),
+                    new Vector2(0.5f, 0.5f));
+                deathFlashOverlay.sprite = _edgeVignetteSprite;
+            }
+
+            Color clear = deathFlashColor;
+            clear.a = 0f;
+            deathFlashOverlay.color = clear;
+            deathFlashOverlay.enabled = false;
+        }
+
+        private void HandleDeathImpactStarted()
+        {
+            if (deathFlashOverlay == null) return;
+
+            if (_deathFlashRoutine != null)
+            {
+                StopCoroutine(_deathFlashRoutine);
+            }
+            _deathFlashRoutine = StartCoroutine(DeathFlashRoutine());
+        }
+
+        private IEnumerator DeathFlashRoutine()
+        {
+            float duration = Mathf.Max(0.05f, deathFlashDuration);
+            deathFlashOverlay.enabled = true;
+            deathFlashOverlay.color = deathFlashColor;
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                Color c = deathFlashColor;
+                c.a = Mathf.Lerp(deathFlashColor.a, 0f, t * t);
+                deathFlashOverlay.color = c;
+                yield return null;
+            }
+
+            Color done = deathFlashColor;
+            done.a = 0f;
+            deathFlashOverlay.color = done;
+            deathFlashOverlay.enabled = false;
+            _deathFlashRoutine = null;
+        }
+
+        private static Texture2D BuildRedEdgeVignetteTexture(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+
+            float half = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - half) / half;
+                    float dy = (y - half) / half;
+                    float radial = Mathf.Sqrt(dx * dx + dy * dy);
+                    // Giữa màn hình trong suốt, viền ngoài đỏ rõ (#FF3B30)
+                    float edge = Mathf.SmoothStep(0.52f, 1.25f, radial);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, edge));
+                }
+            }
+
+            tex.Apply();
+            return tex;
+        }
+
         private void PlayUiClick()
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayUiClick();
+        }
+
+        private void OnDestroy()
+        {
+            if (_edgeVignetteSprite != null) Destroy(_edgeVignetteSprite);
+            if (_edgeVignetteTexture != null) Destroy(_edgeVignetteTexture);
         }
     }
 }

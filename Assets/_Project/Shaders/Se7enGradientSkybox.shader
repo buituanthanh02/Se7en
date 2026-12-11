@@ -52,12 +52,12 @@ Shader "Se7en/GradientSkybox"
                 fixed3 col;
                 if (y >= 0.0)
                 {
-                    float t = pow(saturate(y), 1.0 / _HorizonPower);
+                    float t = pow(saturate(y * 2.2), 1.0 / _HorizonPower);
                     col = lerp(_HorizonColor.rgb, _TopColor.rgb, t);
                 }
                 else
                 {
-                    float t = pow(saturate(-y), 0.75);
+                    float t = pow(saturate(-y * 3.0), 0.75);
                     col = lerp(_HorizonColor.rgb, _BottomColor.rgb, t);
                 }
                 return fixed4(col * _Exposure, 1.0);

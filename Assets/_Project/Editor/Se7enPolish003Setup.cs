@@ -1,5 +1,6 @@
 using Se7en.CameraSystem;
 using Se7en.Hazards;
+using Se7en.Interaction;
 using Se7en.UI;
 using Se7en.Visuals;
 using UnityEditor;
@@ -256,6 +257,241 @@ namespace Se7en.EditorTools
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log("[Se7en003-P1Feel] Hoàn tất DropShadowRing (Player_Char9) & Death Feedback (Flash đỏ + Slow-mo + Vignette/Desaturation).");
+        }
+
+        [MenuItem("Tools/Se7en/003 Step 4 - P2 HUD Polish")]
+        public static void ApplyP2HudPolish()
+        {
+            GameObject hudCanvas = GameObject.Find("HUD_Canvas");
+            HudController hud = Object.FindObjectOfType<HudController>();
+            if (hudCanvas == null || hud == null)
+            {
+                Debug.LogError("[Se7en003-P2] Không tìm thấy HUD_Canvas hoặc HudController!");
+                return;
+            }
+
+            const string uiSpriteFolder = "Assets/_Project/UI/Sprites";
+            Sprite hintBarSprite = AssetDatabase.LoadAssetAtPath<Sprite>(uiSpriteFolder + "/UI_Hint_Bar.png");
+            Sprite keycapSprite = AssetDatabase.LoadAssetAtPath<Sprite>(uiSpriteFolder + "/UI_Keycap_Badge.png");
+            Font uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (uiFont == null) uiFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+
+            // 1. Objective Tracker (1 dòng góc trên-trái)
+            DestroyChildIfExists(hudCanvas.transform, "ObjectiveTrackerPanel");
+            GameObject objPanel = new GameObject("ObjectiveTrackerPanel");
+            objPanel.transform.SetParent(hudCanvas.transform, false);
+            RectTransform objRect = objPanel.AddComponent<RectTransform>();
+            objRect.anchorMin = new Vector2(0f, 1f);
+            objRect.anchorMax = new Vector2(0f, 1f);
+            objRect.pivot = new Vector2(0f, 1f);
+            objRect.anchoredPosition = new Vector2(20f, -20f);
+            objRect.sizeDelta = new Vector2(510f, 48f);
+
+            Image objBg = objPanel.AddComponent<Image>();
+            objBg.sprite = hintBarSprite;
+            objBg.type = hintBarSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            objBg.color = new Color(1f, 1f, 1f, 0.94f);
+            objBg.raycastTarget = false;
+
+            GameObject accent = new GameObject("AccentBar");
+            accent.transform.SetParent(objPanel.transform, false);
+            RectTransform aRect = accent.AddComponent<RectTransform>();
+            aRect.anchorMin = new Vector2(0f, 0.18f);
+            aRect.anchorMax = new Vector2(0f, 0.82f);
+            aRect.pivot = new Vector2(0f, 0.5f);
+            aRect.anchoredPosition = new Vector2(12f, 0f);
+            aRect.sizeDelta = new Vector2(5f, 0f);
+            Image aImg = accent.AddComponent<Image>();
+            aImg.color = new Color(0.22f, 0.91f, 1.0f, 1f);
+            aImg.raycastTarget = false;
+
+            GameObject objTxtGo = new GameObject("ObjectiveText");
+            objTxtGo.transform.SetParent(objPanel.transform, false);
+            RectTransform otRect = objTxtGo.AddComponent<RectTransform>();
+            otRect.anchorMin = Vector2.zero;
+            otRect.anchorMax = Vector2.one;
+            otRect.offsetMin = new Vector2(26f, 4f);
+            otRect.offsetMax = new Vector2(-14f, -4f);
+            Text objText = objTxtGo.AddComponent<Text>();
+            objText.font = uiFont;
+            objText.fontSize = 19;
+            objText.fontStyle = FontStyle.Bold;
+            objText.alignment = TextAnchor.MiddleLeft;
+            objText.color = new Color(0.92f, 0.96f, 1.0f, 1f);
+            objText.text = "Mục tiêu: Leo thùng & mở ống thông gió Phòng 1";
+            objText.raycastTarget = false;
+            Shadow objShadow = objTxtGo.AddComponent<Shadow>();
+            objShadow.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            objShadow.effectDistance = new Vector2(1f, -1f);
+
+            // 2. Speedrun Timer (00:00.0, góc trên-phải cạnh nút Pause/Reset, không đè nhau)
+            DestroyChildIfExists(hudCanvas.transform, "SpeedrunTimerPanel");
+            GameObject timerPanel = new GameObject("SpeedrunTimerPanel");
+            timerPanel.transform.SetParent(hudCanvas.transform, false);
+            RectTransform tmRect = timerPanel.AddComponent<RectTransform>();
+            tmRect.anchorMin = new Vector2(1f, 1f);
+            tmRect.anchorMax = new Vector2(1f, 1f);
+            tmRect.pivot = new Vector2(0.5f, 0.5f);
+            tmRect.anchoredPosition = new Vector2(-344f, -48f);
+            tmRect.sizeDelta = new Vector2(152f, 48f);
+
+            Image tmBg = timerPanel.AddComponent<Image>();
+            tmBg.sprite = hintBarSprite;
+            tmBg.type = hintBarSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            tmBg.color = new Color(1f, 1f, 1f, 0.94f);
+            tmBg.raycastTarget = false;
+
+            GameObject tmTxtGo = new GameObject("TimerText");
+            tmTxtGo.transform.SetParent(timerPanel.transform, false);
+            RectTransform ttRect = tmTxtGo.AddComponent<RectTransform>();
+            ttRect.anchorMin = Vector2.zero;
+            ttRect.anchorMax = Vector2.one;
+            ttRect.offsetMin = new Vector2(10f, 2f);
+            ttRect.offsetMax = new Vector2(-10f, -2f);
+            Text timerText = tmTxtGo.AddComponent<Text>();
+            timerText.font = uiFont;
+            timerText.fontSize = 23;
+            timerText.fontStyle = FontStyle.Bold;
+            timerText.alignment = TextAnchor.MiddleCenter;
+            timerText.color = new Color(1.0f, 0.92f, 0.65f, 1f);
+            timerText.text = "00:00.0";
+            timerText.raycastTarget = false;
+            Shadow tmShadow = tmTxtGo.AddComponent<Shadow>();
+            tmShadow.effectColor = new Color(0f, 0f, 0f, 0.75f);
+            tmShadow.effectDistance = new Vector2(1f, -1f);
+
+            // 3. Cập nhật ControlsHintBar phản ánh đúng chế độ chuột mặc định P0 (Giữ chuột trái + Tab 360°)
+            DestroyChildIfExists(hudCanvas.transform, "ControlsHintBar");
+            GameObject bar = new GameObject("ControlsHintBar");
+            bar.transform.SetParent(hudCanvas.transform, false);
+            RectTransform barRect = bar.AddComponent<RectTransform>();
+            barRect.anchorMin = new Vector2(0f, 0f);
+            barRect.anchorMax = new Vector2(0f, 0f);
+            barRect.pivot = new Vector2(0f, 0f);
+            barRect.anchoredPosition = new Vector2(20f, 18f);
+            barRect.sizeDelta = new Vector2(1030f, 52f);
+
+            Image barImg = bar.AddComponent<Image>();
+            barImg.sprite = hintBarSprite;
+            barImg.type = hintBarSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            barImg.raycastTarget = false;
+
+            HorizontalLayoutGroup hlg = bar.AddComponent<HorizontalLayoutGroup>();
+            hlg.padding = new RectOffset(14, 14, 7, 7);
+            hlg.spacing = 12f;
+            hlg.childAlignment = TextAnchor.MiddleLeft;
+            hlg.childControlWidth = false;
+            hlg.childControlHeight = false;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+
+            AddHintChip(bar.transform, "WASD", "Di chuyển", 64f, 88f, keycapSprite, uiFont);
+            AddHintChip(bar.transform, "Space", "Nhảy", 66f, 50f, keycapSprite, uiFont);
+            AddHintChip(bar.transform, "Chuột trái", "Giữ xoay cam", 104f, 118f, keycapSprite, uiFont);
+            AddHintChip(bar.transform, "Click/F", "Tương tác", 76f, 88f, keycapSprite, uiFont);
+            AddHintChip(bar.transform, "Tab", "360°", 48f, 44f, keycapSprite, uiFont);
+            AddHintChip(bar.transform, "Esc", "Cài đặt", 46f, 68f, keycapSprite, uiFont);
+
+            // 4. ScreenFadeOverlay (nằm trên cùng để fade mượt 0.4s lúc vào & Reset; tắt sẵn trong Edit Mode)
+            DestroyChildIfExists(hudCanvas.transform, "ScreenFadeOverlay");
+            GameObject fadeObj = new GameObject("ScreenFadeOverlay");
+            fadeObj.transform.SetParent(hudCanvas.transform, false);
+            fadeObj.transform.SetAsLastSibling();
+            RectTransform fRect = fadeObj.AddComponent<RectTransform>();
+            fRect.anchorMin = Vector2.zero;
+            fRect.anchorMax = Vector2.one;
+            fRect.offsetMin = Vector2.zero;
+            fRect.offsetMax = Vector2.zero;
+            Image fadeImg = fadeObj.AddComponent<Image>();
+            fadeImg.color = new Color(0.02f, 0.03f, 0.05f, 0f);
+            fadeImg.raycastTarget = false;
+            fadeImg.enabled = false;
+
+            // Giữ thứ tự panel hợp lý: StatusPanel & PausePanel nằm trên các thanh HUD nhưng dưới ScreenFadeOverlay
+            Transform statusPanel = hudCanvas.transform.Find("StatusPanel");
+            Transform pausePanel = hudCanvas.transform.Find("PausePanel");
+            if (statusPanel != null) statusPanel.SetSiblingIndex(fadeObj.transform.GetSiblingIndex() - 1);
+            if (pausePanel != null) pausePanel.SetSiblingIndex(fadeObj.transform.GetSiblingIndex() - 1);
+
+            // 5. Nối toàn bộ tham chiếu vào HudController
+            PlatformButton room2Btn = Object.FindObjectOfType<PlatformButton>();
+            SerializedObject hudSo = new SerializedObject(hud);
+            hudSo.FindProperty("screenFadeOverlay").objectReferenceValue = fadeImg;
+            hudSo.FindProperty("objectiveText").objectReferenceValue = objText;
+            hudSo.FindProperty("speedrunTimerText").objectReferenceValue = timerText;
+            hudSo.FindProperty("room2PlatformButton").objectReferenceValue = room2Btn;
+            hudSo.ApplyModifiedPropertiesWithoutUndo();
+
+            Scene scene = SceneManager.GetActiveScene();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Se7en003-P2] Hoàn tất P2 HUD Polish: ScreenFadeOverlay (0.4s), Objective Tracker, Speedrun Timer (00:00.0) & ControlsHintBar mới.");
+        }
+
+        private static void DestroyChildIfExists(Transform parent, string childName)
+        {
+            Transform child = parent.Find(childName);
+            if (child != null) Object.DestroyImmediate(child.gameObject);
+        }
+
+        private static void AddHintChip(Transform parent, string keyText, string descText, float keyWidth, float descWidth, Sprite keySprite, Font font)
+        {
+            GameObject item = new GameObject("Hint_" + keyText);
+            item.transform.SetParent(parent, false);
+            RectTransform iRect = item.AddComponent<RectTransform>();
+            iRect.sizeDelta = new Vector2(keyWidth + descWidth + 6f, 36f);
+
+            GameObject keyObj = new GameObject("Key");
+            keyObj.transform.SetParent(item.transform, false);
+            RectTransform kRect = keyObj.AddComponent<RectTransform>();
+            kRect.anchorMin = new Vector2(0f, 0.5f);
+            kRect.anchorMax = new Vector2(0f, 0.5f);
+            kRect.pivot = new Vector2(0f, 0.5f);
+            kRect.anchoredPosition = Vector2.zero;
+            kRect.sizeDelta = new Vector2(keyWidth, 32f);
+
+            Image kImg = keyObj.AddComponent<Image>();
+            kImg.sprite = keySprite;
+            kImg.type = keySprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            kImg.color = new Color(0.86f, 0.98f, 1f, 1f);
+            kImg.raycastTarget = false;
+
+            GameObject kTxtObj = new GameObject("KeyText");
+            kTxtObj.transform.SetParent(keyObj.transform, false);
+            RectTransform ktRect = kTxtObj.AddComponent<RectTransform>();
+            ktRect.anchorMin = Vector2.zero;
+            ktRect.anchorMax = Vector2.one;
+            ktRect.offsetMin = Vector2.zero;
+            ktRect.offsetMax = Vector2.zero;
+            Text kTxt = kTxtObj.AddComponent<Text>();
+            kTxt.font = font;
+            kTxt.fontSize = 16;
+            kTxt.fontStyle = FontStyle.Bold;
+            kTxt.alignment = TextAnchor.MiddleCenter;
+            kTxt.color = new Color(0.08f, 0.12f, 0.18f);
+            kTxt.text = keyText;
+            kTxt.raycastTarget = false;
+
+            GameObject dObj = new GameObject("Desc");
+            dObj.transform.SetParent(item.transform, false);
+            RectTransform dRect = dObj.AddComponent<RectTransform>();
+            dRect.anchorMin = new Vector2(0f, 0.5f);
+            dRect.anchorMax = new Vector2(0f, 0.5f);
+            dRect.pivot = new Vector2(0f, 0.5f);
+            dRect.anchoredPosition = new Vector2(keyWidth + 6f, 0f);
+            dRect.sizeDelta = new Vector2(descWidth, 32f);
+            Text dTxt = dObj.AddComponent<Text>();
+            dTxt.font = font;
+            dTxt.fontSize = 17;
+            dTxt.fontStyle = FontStyle.Normal;
+            dTxt.alignment = TextAnchor.MiddleLeft;
+            dTxt.color = new Color(0.94f, 0.97f, 1f, 0.96f);
+            dTxt.text = descText;
+            dTxt.raycastTarget = false;
+            Shadow dShadow = dObj.AddComponent<Shadow>();
+            dShadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
+            dShadow.effectDistance = new Vector2(1f, -1f);
         }
 
         private static Material CreateOrUpdateWarmGlowMaterial()

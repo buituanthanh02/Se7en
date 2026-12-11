@@ -50,8 +50,34 @@ namespace Se7en.UI
         [Tooltip("Thời lượng flash viền đỏ khi chết (giây thực).")]
         [SerializeField] private float deathFlashDuration = 0.22f;
 
+        [Header("P2 Polish: Fade, Objective Tracker & Speedrun Timer")]
+        [Tooltip("Tấm phủ đen toàn màn hình để fade-in lúc bắt đầu và fade-out lúc bấm Reset.")]
+        [SerializeField] private Image screenFadeOverlay;
+
+        [Tooltip("Thời lượng fade-in từ đen sang sáng lúc bắt đầu scene (giây).")]
+        [SerializeField] private float fadeInDuration = 0.40f;
+
+        [Tooltip("Thời lượng fade-out sang đen trước khi load lại scene lúc Reset (giây).")]
+        [SerializeField] private float fadeOutDuration = 0.25f;
+
+        [Tooltip("Text hiển thị 1 dòng mục tiêu hiện tại ở góc trên-trái.")]
+        [SerializeField] private Text objectiveText;
+
+        [Tooltip("Text hiển thị đồng hồ Speedrun dạng 00:00.0 ở góc trên-phải.")]
+        [SerializeField] private Text speedrunTimerText;
+
+        [Tooltip("Nút bấm mở platform ở Phòng 2 để cập nhật trạng thái Objective Tracker.")]
+        [SerializeField] private PlatformButton room2PlatformButton;
+
+        [Tooltip("Mốc tọa độ X phân tách Phòng 1 và Phòng 2 cho Objective Tracker.")]
+        [SerializeField] private float room2BoundaryX = 17.5f;
+
         private bool _isPaused;
+        private bool _isResetting;
+        private float _elapsedRunSeconds;
+        private int _lastObjectiveStage = -1;
         private Coroutine _deathFlashRoutine;
+        private Coroutine _fadeRoutine;
         private Texture2D _edgeVignetteTexture;
         private Sprite _edgeVignetteSprite;
 
@@ -103,9 +129,13 @@ namespace Se7en.UI
         {
             Time.timeScale = 1f;
             _isPaused = false;
+            _isResetting = false;
+            _elapsedRunSeconds = 0f;
+            _lastObjectiveStage = -1;
 
             if (freeCamera == null) freeCamera = FindObjectOfType<ThirdPersonFreeCamera>();
             if (worldInteractPrompt == null) worldInteractPrompt = FindObjectOfType<WorldInteractPrompt>(true);
+            if (room2PlatformButton == null) room2PlatformButton = FindObjectOfType<PlatformButton>();
 
             if (worldInteractPrompt != null && playerInteractor != null)
             {
@@ -116,6 +146,9 @@ namespace Se7en.UI
             if (pausePanel != null) pausePanel.SetActive(false);
 
             InitDeathFlashOverlay();
+            StartFadeIn();
+            UpdateSpeedrunTimerDisplay();
+            UpdateObjectiveTracker();
 
             if (freeCamera != null)
             {
@@ -129,13 +162,20 @@ namespace Se7en.UI
         {
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (playerHealth != null && (playerHealth.IsDead || playerHealth.HasWon))
+                if (!_isResetting && (playerHealth == null || (!playerHealth.IsDead && !playerHealth.HasWon)))
                 {
-                    return;
+                    TogglePause();
                 }
-
-                TogglePause();
             }
+
+            bool isRunning = !_isPaused && !_isResetting && (playerHealth == null || (!playerHealth.IsDead && !playerHealth.HasWon));
+            if (isRunning)
+            {
+                _elapsedRunSeconds += Time.deltaTime;
+                UpdateSpeedrunTimerDisplay();
+            }
+
+            UpdateObjectiveTracker();
         }
 
         private void SyncSettingsControls()
@@ -219,20 +259,153 @@ namespace Se7en.UI
 
         private void HandlePlayerWon()
         {
+            UpdateSpeedrunTimerDisplay();
+            UpdateObjectiveTracker();
             if (pausePanel != null) pausePanel.SetActive(false);
             if (statusPanel != null) statusPanel.SetActive(true);
-            if (statusTitleText != null) statusTitleText.text = "CHIẾN THẮNG!\nĐã vượt qua toàn bộ 2 phòng";
+            if (statusTitleText != null)
+            {
+                statusTitleText.text = "CHIẾN THẮNG!\nĐã vượt qua toàn bộ 2 phòng\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
+            }
             if (freeCamera != null) freeCamera.SetUiCursorMode(true);
         }
 
         private void HandleResetClicked()
         {
+            if (_isResetting) return;
+            _isResetting = true;
+
             PlayUiClick();
             Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+
+            if (screenFadeOverlay != null && fadeOutDuration > 0.01f)
+            {
+                if (_fadeRoutine != null) StopCoroutine(_fadeRoutine);
+                _fadeRoutine = StartCoroutine(FadeOutAndReloadRoutine());
+            }
+            else
+            {
+                Scene current = SceneManager.GetActiveScene();
+                SceneManager.LoadScene(current.buildIndex);
+            }
+        }
+
+        private void StartFadeIn()
+        {
+            if (screenFadeOverlay == null) return;
+            if (_fadeRoutine != null) StopCoroutine(_fadeRoutine);
+            _fadeRoutine = StartCoroutine(FadeInRoutine());
+        }
+
+        private IEnumerator FadeInRoutine()
+        {
+            float duration = Mathf.Max(0.05f, fadeInDuration);
+            screenFadeOverlay.enabled = true;
+            screenFadeOverlay.raycastTarget = false;
+            Color c = new Color(0.02f, 0.03f, 0.05f, 1f);
+            screenFadeOverlay.color = c;
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                c.a = Mathf.Lerp(1f, 0f, t);
+                screenFadeOverlay.color = c;
+                yield return null;
+            }
+
+            c.a = 0f;
+            screenFadeOverlay.color = c;
+            screenFadeOverlay.enabled = false;
+            _fadeRoutine = null;
+        }
+
+        private IEnumerator FadeOutAndReloadRoutine()
+        {
+            float duration = Mathf.Max(0.05f, fadeOutDuration);
+            screenFadeOverlay.enabled = true;
+            screenFadeOverlay.raycastTarget = true;
+            Color c = new Color(0.02f, 0.03f, 0.05f, 0f);
+            screenFadeOverlay.color = c;
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                c.a = Mathf.Lerp(0f, 1f, t);
+                screenFadeOverlay.color = c;
+                yield return null;
+            }
+
+            c.a = 1f;
+            screenFadeOverlay.color = c;
+
             Scene current = SceneManager.GetActiveScene();
             SceneManager.LoadScene(current.buildIndex);
+        }
+
+        private void UpdateSpeedrunTimerDisplay()
+        {
+            if (speedrunTimerText == null) return;
+            speedrunTimerText.text = FormatRunTime(_elapsedRunSeconds);
+        }
+
+        private static string FormatRunTime(float seconds)
+        {
+            float clamped = Mathf.Max(0f, seconds);
+            int mins = Mathf.FloorToInt(clamped / 60f);
+            float secs = clamped - mins * 60f;
+            return string.Format("{0:00}:{1:00.0}", mins, secs);
+        }
+
+        private void UpdateObjectiveTracker()
+        {
+            if (objectiveText == null) return;
+
+            int stage;
+            if (playerHealth != null && playerHealth.HasWon)
+            {
+                stage = 3;
+            }
+            else if (room2PlatformButton != null && !room2PlatformButton.CanInteract)
+            {
+                stage = 2;
+            }
+            else if (playerHealth != null && playerHealth.transform.position.x >= room2BoundaryX)
+            {
+                stage = 1;
+            }
+            else
+            {
+                stage = 0;
+            }
+
+            if (stage == _lastObjectiveStage) return;
+            _lastObjectiveStage = stage;
+
+            switch (stage)
+            {
+                case 0:
+                    objectiveText.text = "Mục tiêu: Leo thùng & mở ống thông gió Phòng 1";
+                    objectiveText.color = new Color(0.92f, 0.96f, 1.0f, 1f);
+                    break;
+                case 1:
+                    objectiveText.text = "Mục tiêu: Bấm nút Cyan mở cầu Platform Phòng 2";
+                    objectiveText.color = new Color(0.22f, 0.91f, 1.0f, 1f);
+                    break;
+                case 2:
+                    objectiveText.text = "Mục tiêu: Vượt bẫy & ống thông gió tới Cổng FINISH";
+                    objectiveText.color = new Color(1.0f, 0.85f, 0.45f, 1f);
+                    break;
+                default:
+                    objectiveText.text = "Mục tiêu: Hoàn thành! (Đã về đích)";
+                    objectiveText.color = new Color(0.18f, 0.90f, 0.48f, 1f);
+                    break;
+            }
         }
 
         private void HandleExternalCameraModeChanged(bool requireHold)

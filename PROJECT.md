@@ -69,8 +69,8 @@
 - [x] Chạy đầy đủ animation theo hành động: **`Run`**, **`Idle`**, **`Jump`**, **`Interact`**, **`Death`** (đã cấu hình 5 clip Mixamo Humanoid + Loop/Bake Into Pose và gắn đủ 5/5 vào `Char9Animator.controller`).
 
 ### 5.3. Camera (Góc nhìn thứ 3)
-- [x] **Free Camera** (`ThirdPersonFreeCamera.cs`) luôn follow theo nhân vật theo góc nhìn thứ 3 (có chống xuyên tường & rung màn hình).
-- [x] Khóa & ẩn chuột (`CursorLockMode.Locked`) xoay 360° thoải mái kiểu Roblox (giữ `Alt` hiện chuột nhanh; tự mở chuột khi `Esc` Pause / Death / Win) + có sẵn công tắc **Giữ chuột trái xoay cam (Đề gốc)** trong Pause Panel.
+- [x] **Free Camera** (`ThirdPersonFreeCamera.cs`) luôn follow theo nhân vật theo góc nhìn thứ 3 (có chống xuyên tường, rung màn hình & lùi nhẹ ~10% ở Phòng 2 qua `CameraConfig`).
+- [x] **Mặc định đúng đề PDF (`[003]`):** Giữ chuột trái kéo để xoay cam; nhả chuột con trỏ tự do để bấm World-Space UI icon / Pause / Reset. Hỗ trợ bấm phím **`Tab`** (hoặc công tắc trong Pause Panel) để đổi sang chế độ phụ **khóa chuột xoay 360° + `F`**.
 
 ### 5.4. Hệ thống Tương tác (Cửa & Nút bấm)
 - [x] Khi nhân vật đứng cạnh các vật thể có thể tương tác (**Cửa**, **Nút bấm**) → hiện **World-Space ProximityPrompt** (`WorldInteractPrompt.cs`) nổi trực tiếp 3D trên vật thể kèm ô phím `[F]`, hiệu ứng bung nảy & âm thanh pop nhẹ kiểu Roblox.
@@ -144,4 +144,5 @@ Assets/
 |---|---|---|---|---|---|
 | 000 | Setup Unity MCP, `PROJECT.md`, skill & kéo 6 asset thật (LFS) | `main` | Xong | V2 | Nền móng sạch, Console 0 lỗi |
 | 001 | Toàn bộ phần cơ bản (Map 2 phòng, `Char9` + 5 Anim, Camera 360°/Hold, World-Space `[F]`, 4 Cửa, Nút + 3 Platform, Bẫy/Vực, Reset, 9 SFX, 4 VFX, Pause HUD) | `001-core-gameplay-complete` | Xong | V2 | Chốt mốc cơ bản trước khi đánh bóng visual |
-| 002 | Nâng cấp Visual, Ánh sáng, Post-Processing, Môi trường & Game Feel | `002-visual-polish` | Xong | V2+V3 | Claude `APPROVE`; đã sửa alpha biển FINISH `1.0`, Console 0 lỗi, đã commit mốc xanh `[002]` trên `002-visual-polish` |
+| 002 | Nâng cấp Visual, Ánh sáng, Post-Processing, Môi trường & Game Feel | `002-visual-polish` | Xong | V2+V3 | Claude `APPROVE`; đã sửa alpha biển FINISH `1.0`, Console 0 lỗi, đã commit mốc xanh `[002]` trên `002-visual-polish` (`f231f0f`) |
+| 003 | Đợt đánh bóng cuối: P0 chuột Hold-LMB đúng PDF + Skybox FINISH; P1 Finish Vista (dời cụm cổng ra xa vent + bục 5.4×5.4 m) + đèn ấm `#FFB86B` + Shadow Ring + Death Feedback (vignette/desat/slow-mo/flash đỏ); P2 Fade 0.4s + Objective Tracker + Speedrun Timer `00:00.0` + lùi cam P2 1.10x | `003-game-feel-and-polish` | Chờ review | V2+V3 | Đã hoàn tất toàn bộ P0+P1★+P1+P2 trên nhánh `003-game-feel-and-polish` (`6cf9b99`..`d05cb10`), Console 0 lỗi/cảnh báo, 5 ảnh đối chiếu tại `Temp/ReviewPack_003_After/`; đã cập nhật §5.3 & trao gậy lại cho Claude review |

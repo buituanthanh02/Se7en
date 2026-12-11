@@ -50,14 +50,14 @@ namespace Se7en.EditorTools
                 prefab,
                 "MovingHazard_Room2_Table1",
                 new Vector3(20.04f, 5.66f, -15.20f),
-                new Vector3(4.50f, 0.24f, 0.28f),
+                new Vector3(4.15f, 0.24f, 0.28f),
                 Vector3.forward,
                 amplitude: 1.25f,
                 cyclePeriod: 3.60f,
                 phaseOffset: 0.0f,
                 onlyInHardMode: false,
                 hardSpeedMult: 1.30f);
-            BuildTrackRails(gameplay.transform, "MovingHazard_Room2_Table1_Rails", new Vector3(20.04f, 5.49f, -15.20f), 4.50f, 2.75f, matDarkMetal, matStripe, false);
+            BuildTrackRails(gameplay.transform, "MovingHazard_Room2_Table1_Rails", new Vector3(20.04f, 5.49f, -15.20f), 4.15f, 2.75f, matDarkMetal, matStripe, false);
 
             // 2. P0 Hazard động #2: Quét chậm trên mặt bàn rộng Tea Table (trước khung nâu, dễ canh nhảy từ xa)
             SpawnOrUpdateMovingHazard(
@@ -169,12 +169,12 @@ namespace Se7en.EditorTools
             day2Label.fontSize = 25;
             day2Label.fontStyle = FontStyle.Bold;
             day2Label.alignment = TextAnchor.MiddleCenter;
-            day2Label.color = new Color(0.10f, 0.08f, 0.04f, 1f);
+            day2Label.color = Color.white;
             day2Label.text = "Vào Ngày 2 →";
 
-            Outline dOutline = dLblObj.AddComponent<Outline>();
-            dOutline.effectColor = new Color(1f, 0.96f, 0.80f, 0.55f);
-            dOutline.effectDistance = new Vector2(1f, -1f);
+            Shadow dShadow = dLblObj.AddComponent<Shadow>();
+            dShadow.effectColor = new Color(0.15f, 0.05f, 0.0f, 0.85f);
+            dShadow.effectDistance = new Vector2(1.5f, -1.5f);
 
             day2Obj.SetActive(false);
 
@@ -259,20 +259,20 @@ namespace Se7en.EditorTools
                 hardSpeedMult: 1.30f);
             BuildTrackRails(gameplay.transform, "Day2_Room1_FloorSweeper_Rails", new Vector3(7.20f, 0.59f, -3.50f), 4.60f, 4.25f, matDarkMetal, matStripe, true);
 
-            // 2. Phòng 1 (Ngày 2): Hazard động #2 quét nhẹ trên mặt bàn Desk.002 trước bậc thùng carton
+            // 2. Phòng 1 (Ngày 2): Hazard động #2 quét gọn trên phần trống của Desk.002 (x: 10.05..12.00, tránh Cardboard 3.005 ở x>=12.15)
             SpawnOrUpdateMovingHazard(
                 gameplay.transform,
                 movingPrefab,
                 "Day2_Room1_DeskSweeper",
-                new Vector3(11.60f, 3.14f, -5.30f),
-                new Vector3(3.10f, 0.22f, 0.24f),
+                new Vector3(11.02f, 3.14f, -5.28f),
+                new Vector3(1.90f, 0.22f, 0.24f),
                 Vector3.forward,
-                amplitude: 0.85f,
+                amplitude: 0.82f,
                 cyclePeriod: 3.50f,
                 phaseOffset: 0.55f,
                 onlyInHardMode: true,
                 hardSpeedMult: 1.30f);
-            BuildTrackRails(gameplay.transform, "Day2_Room1_DeskSweeper_Rails", new Vector3(11.60f, 2.94f, -5.30f), 3.10f, 1.95f, matDarkMetal, matStripe, true);
+            BuildTrackRails(gameplay.transform, "Day2_Room1_DeskSweeper_Rails", new Vector3(11.02f, 2.94f, -5.28f), 1.90f, 1.88f, matDarkMetal, matStripe, true);
 
             // 3. Phòng 2 (Ngày 2): Hazard động bổ sung phía sau khung nâu trên Tea Table
             SpawnOrUpdateMovingHazard(

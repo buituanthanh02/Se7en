@@ -1,6 +1,7 @@
 using System.Collections;
 using Se7en.Audio;
 using Se7en.CameraSystem;
+using Se7en.Gameplay;
 using Se7en.Hazards;
 using Se7en.Interaction;
 using UnityEngine;
@@ -29,6 +30,39 @@ namespace Se7en.UI
         [SerializeField] private GameObject statusPanel;
         [SerializeField] private Text statusTitleText;
         [SerializeField] private Button statusResetButton;
+        [SerializeField] private Text statusResetButtonLabel;
+
+        [Header("Harder Loop (Fake-Win & Ngày 2)")]
+        [Tooltip("Nút to nổi bật 'Vào Ngày 2 →' (cũng dùng làm 'Thử lại Ngày 2' khi đang ở Ngày 2).")]
+        [SerializeField] private Button statusDay2Button;
+
+        [Tooltip("Text nhãn của nút Ngày 2.")]
+        [SerializeField] private Text statusDay2ButtonLabel;
+
+        [Tooltip("Thanh nhấn màu bên trái Objective Tracker (đổi sang màu vàng khi vào Ngày 2).")]
+        [SerializeField] private Image objectiveAccentBar;
+
+        [Tooltip("Thời gian giữ nguyên bảng Win thật đúng đề PDF trước khi chạy hiệu ứng hù (giây thực).")]
+        [Min(0.5f)]
+        [SerializeField] private float fakeWinScareDelay = 1.5f;
+
+        [Tooltip("Thời lượng nhấp nháy đèn cục bộ trong khoảnh khắc hù (giây thực).")]
+        [Min(0.2f)]
+        [SerializeField] private float scareFlickerDuration = 0.65f;
+
+        [Tooltip("Thời lượng rung camera khi chạy hiệu ứng hù (giây).")]
+        [Min(0.1f)]
+        [SerializeField] private float scareShakeDuration = 0.65f;
+
+        [Tooltip("Cường độ rung camera khi chạy hiệu ứng hù.")]
+        [Range(0.05f, 0.8f)]
+        [SerializeField] private float scareShakeMagnitude = 0.26f;
+
+        [Tooltip("Danh sách đèn nhấp nháy ngắn lúc hù (không nhấp nháy trong lúc chơi Ngày 2).")]
+        [SerializeField] private Light[] scareFlickerLights;
+
+        [Tooltip("Màu vàng nổi bật của Objective Tracker khi đang ở Ngày 2.")]
+        [SerializeField] private Color hardModeObjectiveColor = new Color(1.0f, 0.85f, 0.28f, 1f);
 
         [Header("Pause & Cài đặt (Esc)")]
         [SerializeField] private GameObject pausePanel;
@@ -78,6 +112,7 @@ namespace Se7en.UI
         private int _lastObjectiveStage = -1;
         private Coroutine _deathFlashRoutine;
         private Coroutine _fadeRoutine;
+        private Coroutine _fakeWinRoutine;
         private Texture2D _edgeVignetteTexture;
         private Sprite _edgeVignetteSprite;
 
@@ -86,6 +121,7 @@ namespace Se7en.UI
             if (resetButton != null) resetButton.onClick.AddListener(HandleResetClicked);
             if (pauseButton != null) pauseButton.onClick.AddListener(TogglePause);
             if (statusResetButton != null) statusResetButton.onClick.AddListener(HandleResetClicked);
+            if (statusDay2Button != null) statusDay2Button.onClick.AddListener(HandleDay2Clicked);
             if (resumeButton != null) resumeButton.onClick.AddListener(ResumeGame);
             if (pauseResetButton != null) pauseResetButton.onClick.AddListener(HandleResetClicked);
 
@@ -108,6 +144,7 @@ namespace Se7en.UI
             if (resetButton != null) resetButton.onClick.RemoveListener(HandleResetClicked);
             if (pauseButton != null) pauseButton.onClick.RemoveListener(TogglePause);
             if (statusResetButton != null) statusResetButton.onClick.RemoveListener(HandleResetClicked);
+            if (statusDay2Button != null) statusDay2Button.onClick.RemoveListener(HandleDay2Clicked);
             if (resumeButton != null) resumeButton.onClick.RemoveListener(ResumeGame);
             if (pauseResetButton != null) pauseResetButton.onClick.RemoveListener(HandleResetClicked);
 
@@ -251,9 +288,32 @@ namespace Se7en.UI
 
         private void HandlePlayerDied()
         {
+            if (_fakeWinRoutine != null)
+            {
+                StopCoroutine(_fakeWinRoutine);
+                _fakeWinRoutine = null;
+            }
+
             if (pausePanel != null) pausePanel.SetActive(false);
             if (statusPanel != null) statusPanel.SetActive(true);
-            if (statusTitleText != null) statusTitleText.text = "BẠN ĐÃ THUA!\nChạm bẫy hoặc rơi xuống vực";
+
+            if (GameModeController.IsHardMode)
+            {
+                if (statusTitleText != null)
+                {
+                    statusTitleText.text = "BẠN ĐÃ THUA! (Ngày 2)\nChạm bẫy hoặc rơi xuống vực";
+                }
+                ConfigureStatusButtons(showDay2Button: true, day2Label: "Thử lại Ngày 2", resetLabel: "Về Ngày 1 (Reset)");
+            }
+            else
+            {
+                if (statusTitleText != null)
+                {
+                    statusTitleText.text = "BẠN ĐÃ THUA!\nChạm bẫy hoặc rơi xuống vực";
+                }
+                ConfigureStatusButtons(showDay2Button: false, day2Label: "Vào Ngày 2 →", resetLabel: "Chơi lại (Reset)");
+            }
+
             if (freeCamera != null) freeCamera.SetUiCursorMode(true);
         }
 
@@ -263,17 +323,155 @@ namespace Se7en.UI
             UpdateObjectiveTracker();
             if (pausePanel != null) pausePanel.SetActive(false);
             if (statusPanel != null) statusPanel.SetActive(true);
+            if (freeCamera != null) freeCamera.SetUiCursorMode(true);
+
+            if (GameModeController.IsHardMode)
+            {
+                if (statusTitleText != null)
+                {
+                    statusTitleText.text = "CHIẾN THẮNG NGÀY 2!\nĐã vượt qua chế độ Khó!\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
+                }
+                ConfigureStatusButtons(showDay2Button: true, day2Label: "Chơi lại Ngày 2", resetLabel: "Về Ngày 1 (Reset)");
+                return;
+            }
+
+            // Luôn hiện bảng Win thật đúng đề PDF trước khi chạy hiệu ứng hù (không giấu, không auto-reload).
             if (statusTitleText != null)
             {
                 statusTitleText.text = "CHIẾN THẮNG!\nĐã vượt qua toàn bộ 2 phòng\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
             }
-            if (freeCamera != null) freeCamera.SetUiCursorMode(true);
+            ConfigureStatusButtons(showDay2Button: false, day2Label: "Vào Ngày 2 →", resetLabel: "Chơi lại (Reset)");
+
+            if (_fakeWinRoutine != null) StopCoroutine(_fakeWinRoutine);
+            _fakeWinRoutine = StartCoroutine(FakeWinScareRoutine());
+        }
+
+        private IEnumerator FakeWinScareRoutine()
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, fakeWinScareDelay));
+
+            if (_isResetting || statusPanel == null || !statusPanel.activeSelf)
+            {
+                _fakeWinRoutine = null;
+                yield break;
+            }
+
+            // Hiệu ứng hù ngắn: SFX lạ trầm + camera shake nhẹ + flash viền tối đỏ (dưới StatusPanel) + nhấp nháy đèn cục bộ.
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayFakeWinScare();
+            }
+
+            ThirdPersonFreeCamera.RequestShake(scareShakeDuration, scareShakeMagnitude);
+            HandleDeathImpactStarted();
+
+            float[] originalIntensities = null;
+            if (scareFlickerLights != null && scareFlickerLights.Length > 0)
+            {
+                originalIntensities = new float[scareFlickerLights.Length];
+                for (int i = 0; i < scareFlickerLights.Length; i++)
+                {
+                    originalIntensities[i] = scareFlickerLights[i] != null ? scareFlickerLights[i].intensity : 0f;
+                }
+
+                float elapsed = 0f;
+                float duration = Mathf.Max(0.2f, scareFlickerDuration);
+                while (elapsed < duration && !_isResetting)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.Clamp01(elapsed / duration);
+                    // Nhịp chớp tắt bất thường rồi tối nhẹ về cuối (chỉ xảy ra trong khoảnh khắc hù).
+                    float flicker = (Mathf.Sin(t * Mathf.PI * 11f) > 0.1f) ? 0.12f : 1.25f;
+                    if (t > 0.72f) flicker = 0.08f;
+
+                    for (int i = 0; i < scareFlickerLights.Length; i++)
+                    {
+                        if (scareFlickerLights[i] != null)
+                        {
+                            scareFlickerLights[i].intensity = originalIntensities[i] * flicker;
+                        }
+                    }
+                    yield return null;
+                }
+
+                // Khôi phục ánh sáng dịu trở lại để bảng Win vẫn dễ nhìn
+                for (int i = 0; i < scareFlickerLights.Length; i++)
+                {
+                    if (scareFlickerLights[i] != null)
+                    {
+                        float settle = scareFlickerLights[i].type == LightType.Directional ? 0.85f : 0.45f;
+                        scareFlickerLights[i].intensity = originalIntensities[i] * settle;
+                    }
+                }
+            }
+
+            if (_isResetting)
+            {
+                _fakeWinRoutine = null;
+                yield break;
+            }
+
+            // Bảng Win đổi chữ twist (vẫn giữ nguyên thời gian thắng Ngày 1) và hiện nút to "Vào Ngày 2 →" cạnh Reset.
+            if (statusTitleText != null)
+            {
+                statusTitleText.text = "…Hoặc chưa? Có gì đó ở Phòng 2…\nThời gian Ngày 1: " + FormatRunTime(_elapsedRunSeconds);
+            }
+
+            ConfigureStatusButtons(showDay2Button: true, day2Label: "Vào Ngày 2 →", resetLabel: "Chơi lại (Reset)");
+            _fakeWinRoutine = null;
+        }
+
+        private void ConfigureStatusButtons(bool showDay2Button, string day2Label, string resetLabel)
+        {
+            if (statusResetButtonLabel != null)
+            {
+                statusResetButtonLabel.text = resetLabel;
+            }
+
+            if (statusDay2ButtonLabel != null)
+            {
+                statusDay2ButtonLabel.text = day2Label;
+            }
+
+            if (statusDay2Button != null)
+            {
+                statusDay2Button.gameObject.SetActive(showDay2Button);
+            }
+
+            if (statusResetButton != null)
+            {
+                RectTransform resetRect = statusResetButton.GetComponent<RectTransform>();
+                if (resetRect != null)
+                {
+                    // Khi hiện cả 2 nút: Reset nằm trái, nút to Ngày 2 nằm phải; khi chỉ 1 nút: Reset căn giữa.
+                    resetRect.anchoredPosition = showDay2Button ? new Vector2(-155f, 54f) : new Vector2(0f, 54f);
+                }
+            }
         }
 
         private void HandleResetClicked()
         {
+            // Mọi nút Reset luôn đưa về Ngày 1 bình thường đúng đề PDF.
+            GameModeController.RequestNormalModeForNextLoad();
+            ReloadCurrentScene();
+        }
+
+        private void HandleDay2Clicked()
+        {
+            GameModeController.RequestHardModeForNextLoad();
+            ReloadCurrentScene();
+        }
+
+        private void ReloadCurrentScene()
+        {
             if (_isResetting) return;
             _isResetting = true;
+
+            if (_fakeWinRoutine != null)
+            {
+                StopCoroutine(_fakeWinRoutine);
+                _fakeWinRoutine = null;
+            }
 
             PlayUiClick();
             Time.timeScale = 1f;
@@ -387,22 +585,36 @@ namespace Se7en.UI
             if (stage == _lastObjectiveStage) return;
             _lastObjectiveStage = stage;
 
+            bool isHard = GameModeController.IsHardMode;
+            if (objectiveAccentBar != null && isHard)
+            {
+                objectiveAccentBar.color = hardModeObjectiveColor;
+            }
+
             switch (stage)
             {
                 case 0:
-                    objectiveText.text = "Mục tiêu: Leo thùng & mở ống thông gió Phòng 1";
-                    objectiveText.color = new Color(0.92f, 0.96f, 1.0f, 1f);
+                    objectiveText.text = isHard
+                        ? "[Ngày 2] Mục tiêu: Leo thùng & né bẫy mở ống gió P1"
+                        : "Mục tiêu: Leo thùng & mở ống thông gió Phòng 1";
+                    objectiveText.color = isHard ? hardModeObjectiveColor : new Color(0.92f, 0.96f, 1.0f, 1f);
                     break;
                 case 1:
-                    objectiveText.text = "Mục tiêu: Bấm nút Cyan mở cầu Platform Phòng 2";
-                    objectiveText.color = new Color(0.22f, 0.91f, 1.0f, 1f);
+                    objectiveText.text = isHard
+                        ? "[Ngày 2] Mục tiêu: Né laser & bấm nút Cyan mở Platform P2"
+                        : "Mục tiêu: Bấm nút Cyan mở cầu Platform Phòng 2";
+                    objectiveText.color = isHard ? hardModeObjectiveColor : new Color(0.22f, 0.91f, 1.0f, 1f);
                     break;
                 case 2:
-                    objectiveText.text = "Mục tiêu: Vượt bẫy & ống thông gió tới Cổng FINISH";
-                    objectiveText.color = new Color(1.0f, 0.85f, 0.45f, 1f);
+                    objectiveText.text = isHard
+                        ? "[Ngày 2] Mục tiêu: Vượt bẫy động & ống gió tới FINISH"
+                        : "Mục tiêu: Vượt bẫy & ống thông gió tới Cổng FINISH";
+                    objectiveText.color = isHard ? hardModeObjectiveColor : new Color(1.0f, 0.85f, 0.45f, 1f);
                     break;
                 default:
-                    objectiveText.text = "Mục tiêu: Hoàn thành! (Đã về đích)";
+                    objectiveText.text = isHard
+                        ? "[Ngày 2] Mục tiêu: Hoàn thành chế độ Khó!"
+                        : "Mục tiêu: Hoàn thành! (Đã về đích)";
                     objectiveText.color = new Color(0.18f, 0.90f, 0.48f, 1f);
                     break;
             }

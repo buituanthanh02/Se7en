@@ -1,10 +1,12 @@
 using Se7en.Gameplay;
 using Se7en.Hazards;
+using Se7en.UI;
 using Se7en.Visuals;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Se7en.EditorTools
 {
@@ -73,6 +75,153 @@ namespace Se7en.EditorTools
 
             SaveSceneAndAssets();
             Debug.Log("[Se7en004-P0] Hoàn tất Step 1: Prefab MovingHazard_LaserBar + 2 hazard động Phòng 2 (Table 2 .001 & Tea Table) kèm ray dẫn hướng.");
+        }
+
+        [MenuItem("Tools/Se7en/004 Step 2 - P0 FakeWin UI")]
+        public static void ApplyP0FakeWinUi()
+        {
+            GameObject hudCanvas = GameObject.Find("HUD_Canvas");
+            HudController hud = Object.FindObjectOfType<HudController>();
+            if (hudCanvas == null || hud == null)
+            {
+                Debug.LogError("[Se7en004-P0FakeWin] Không tìm thấy HUD_Canvas hoặc HudController!");
+                return;
+            }
+
+            Transform statusPanelTf = hudCanvas.transform.Find("StatusPanel");
+            if (statusPanelTf == null)
+            {
+                Debug.LogError("[Se7en004-P0FakeWin] Không tìm thấy StatusPanel!");
+                return;
+            }
+
+            // Mở rộng nhẹ StatusPanel để chứa thoải mái 2 nút song song (Reset + nút to "Vào Ngày 2 →")
+            RectTransform spRect = statusPanelTf.GetComponent<RectTransform>();
+            if (spRect != null)
+            {
+                spRect.sizeDelta = new Vector2(680f, 300f);
+            }
+
+            Transform statusTextTf = statusPanelTf.Find("StatusText");
+            if (statusTextTf != null)
+            {
+                RectTransform stRect = statusTextTf.GetComponent<RectTransform>();
+                stRect.anchoredPosition = new Vector2(0f, 44f);
+                stRect.sizeDelta = new Vector2(620f, 150f);
+                Text st = statusTextTf.GetComponent<Text>();
+                if (st != null)
+                {
+                    st.fontSize = 31;
+                    st.lineSpacing = 1.15f;
+                }
+            }
+
+            Transform resetBtnTf = statusPanelTf.Find("StatusResetButton");
+            Text resetBtnLabel = null;
+            if (resetBtnTf != null)
+            {
+                RectTransform rbRect = resetBtnTf.GetComponent<RectTransform>();
+                rbRect.anchoredPosition = new Vector2(0f, 54f);
+                rbRect.sizeDelta = new Vector2(250f, 62f);
+                resetBtnLabel = resetBtnTf.GetComponentInChildren<Text>(true);
+            }
+
+            // Tạo nút nổi bật "Vào Ngày 2 →" màu vàng-cam rực rỡ nằm bên phải Reset
+            Transform oldDay2 = statusPanelTf.Find("StatusDay2Button");
+            if (oldDay2 != null) Object.DestroyImmediate(oldDay2.gameObject);
+
+            Sprite btnSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/UI/Sprites/UI_Btn_Primary.png");
+            Font uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (uiFont == null) uiFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+
+            GameObject day2Obj = new GameObject("StatusDay2Button");
+            day2Obj.transform.SetParent(statusPanelTf, false);
+            RectTransform dRect = day2Obj.AddComponent<RectTransform>();
+            dRect.anchorMin = new Vector2(0.5f, 0f);
+            dRect.anchorMax = new Vector2(0.5f, 0f);
+            dRect.pivot = new Vector2(0.5f, 0.5f);
+            dRect.anchoredPosition = new Vector2(150f, 54f);
+            dRect.sizeDelta = new Vector2(290f, 68f);
+
+            Image dImg = day2Obj.AddComponent<Image>();
+            dImg.sprite = btnSprite;
+            dImg.type = btnSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            dImg.color = new Color(1.0f, 0.68f, 0.14f, 1f);
+
+            Button day2Btn = day2Obj.AddComponent<Button>();
+            ColorBlock cb = day2Btn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.12f, 1.08f, 0.95f, 1f);
+            cb.pressedColor = new Color(0.84f, 0.78f, 0.68f, 1f);
+            day2Btn.colors = cb;
+
+            GameObject dLblObj = new GameObject("Label");
+            dLblObj.transform.SetParent(day2Obj.transform, false);
+            RectTransform dlRect = dLblObj.AddComponent<RectTransform>();
+            dlRect.anchorMin = Vector2.zero;
+            dlRect.anchorMax = Vector2.one;
+            dlRect.offsetMin = Vector2.zero;
+            dlRect.offsetMax = Vector2.zero;
+
+            Text day2Label = dLblObj.AddComponent<Text>();
+            day2Label.font = uiFont;
+            day2Label.fontSize = 25;
+            day2Label.fontStyle = FontStyle.Bold;
+            day2Label.alignment = TextAnchor.MiddleCenter;
+            day2Label.color = new Color(0.10f, 0.08f, 0.04f, 1f);
+            day2Label.text = "Vào Ngày 2 →";
+
+            Outline dOutline = dLblObj.AddComponent<Outline>();
+            dOutline.effectColor = new Color(1f, 0.96f, 0.80f, 0.55f);
+            dOutline.effectDistance = new Vector2(1f, -1f);
+
+            day2Obj.SetActive(false);
+
+            // Đảm bảo ObjectiveTrackerPanel đủ rộng cho prefix "[Ngày 2]" và lấy AccentBar
+            Image accentImg = null;
+            Transform objPanel = hudCanvas.transform.Find("ObjectiveTrackerPanel");
+            if (objPanel != null)
+            {
+                RectTransform opRect = objPanel.GetComponent<RectTransform>();
+                if (opRect != null) opRect.sizeDelta = new Vector2(565f, 48f);
+                Transform accentTf = objPanel.Find("AccentBar");
+                if (accentTf != null) accentImg = accentTf.GetComponent<Image>();
+            }
+
+            // Thu thập 3 đèn cục bộ dùng cho nhấp nháy hù (chỉ chạy 0.65s lúc Fake-Win, không chạy trong gameplay Ngày 2)
+            var flickerLights = new System.Collections.Generic.List<Light>();
+            GameObject warmBeacon = GameObject.Find("Gameplay/FinishGate_Visual/Light_FinishWarmBeacon");
+            if (warmBeacon != null && warmBeacon.GetComponent<Light>() != null) flickerLights.Add(warmBeacon.GetComponent<Light>());
+            GameObject archGlow = GameObject.Find("Gameplay/FinishGate_Visual/Light_FinishArchGlow");
+            if (archGlow != null && archGlow.GetComponent<Light>() != null) flickerLights.Add(archGlow.GetComponent<Light>());
+            GameObject dirLight = GameObject.Find("Directional Light");
+            if (dirLight != null && dirLight.GetComponent<Light>() != null) flickerLights.Add(dirLight.GetComponent<Light>());
+
+            SerializedObject hudSo = new SerializedObject(hud);
+            hudSo.FindProperty("statusDay2Button").objectReferenceValue = day2Btn;
+            hudSo.FindProperty("statusDay2ButtonLabel").objectReferenceValue = day2Label;
+            hudSo.FindProperty("statusResetButtonLabel").objectReferenceValue = resetBtnLabel;
+            hudSo.FindProperty("objectiveAccentBar").objectReferenceValue = accentImg;
+            hudSo.FindProperty("fakeWinScareDelay").floatValue = 1.5f;
+            hudSo.FindProperty("scareFlickerDuration").floatValue = 0.65f;
+            hudSo.FindProperty("scareShakeDuration").floatValue = 0.65f;
+            hudSo.FindProperty("scareShakeMagnitude").floatValue = 0.26f;
+
+            SerializedProperty lightsProp = hudSo.FindProperty("scareFlickerLights");
+            lightsProp.arraySize = flickerLights.Count;
+            for (int i = 0; i < flickerLights.Count; i++)
+            {
+                lightsProp.GetArrayElementAtIndex(i).objectReferenceValue = flickerLights[i];
+            }
+            hudSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Giữ StatusPanel & PausePanel ẩn gọn trong Edit Mode
+            statusPanelTf.gameObject.SetActive(false);
+            Transform pausePanelTf = hudCanvas.transform.Find("PausePanel");
+            if (pausePanelTf != null) pausePanelTf.gameObject.SetActive(false);
+
+            SaveSceneAndAssets();
+            Debug.Log("[Se7en004-P0FakeWin] Hoàn tất Step 2: StatusPanel + nút to 'Vào Ngày 2 →' + " + flickerLights.Count + " đèn hù + Objective AccentBar.");
         }
 
         private static void EnsureFolders()

@@ -489,7 +489,7 @@ namespace Se7en.UI
                     float dy = (y - half) / half;
                     float radial = Mathf.Sqrt(dx * dx + dy * dy);
                     // Giữa màn hình trong suốt, viền ngoài đỏ rõ (#FF3B30)
-                    float edge = Mathf.SmoothStep(0.52f, 1.25f, radial);
+                    float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.22f, radial));
                     tex.SetPixel(x, y, new Color(1f, 1f, 1f, edge));
                 }
             }

@@ -5,7 +5,8 @@ namespace Se7en.Visuals
 {
     /// <summary>
     /// Vòng bóng tròn dưới chân Char9 (Drop Shadow Ring) giúp canh vị trí đáp khi nhảy platform/bẫy.
-    /// Không có Collider; co nhỏ & mờ dần theo độ cao so với mặt sàn phía dưới; ẩn hoàn toàn khi chết.
+    /// Dùng SpriteRenderer (không Collider, không lỗi thiếu vertex color trên D3D11);
+    /// co nhỏ & mờ dần theo độ cao so với mặt sàn phía dưới; ẩn hoàn toàn khi chết.
     /// </summary>
     public class DropShadowRing : MonoBehaviour
     {
@@ -29,7 +30,7 @@ namespace Se7en.Visuals
         [SerializeField] private float maxRayDistance = 12.0f;
 
         [Tooltip("Độ nâng nhỏ khỏi bề mặt sàn để tránh z-fighting (m).")]
-        [SerializeField] private float surfaceOffset = 0.025f;
+        [SerializeField] private float surfaceOffset = 0.03f;
 
         [Tooltip("Độ cao gốc bắn tia tính từ chân nhân vật (m).")]
         [SerializeField] private float rayOriginHeight = 0.45f;
@@ -37,14 +38,14 @@ namespace Se7en.Visuals
         [Tooltip("Layer sàn có thể hứng bóng.")]
         [SerializeField] private LayerMask groundMask = ~0;
 
-        [Tooltip("Màu bóng gốc (nên giữ tối trung tính).")]
-        [SerializeField] private Color shadowTint = new Color(0.03f, 0.05f, 0.08f, 1f);
+        [Tooltip("Màu bóng gốc (tối trung tính).")]
+        [SerializeField] private Color shadowTint = new Color(0.02f, 0.04f, 0.08f, 1f);
 
         private PlayerHealth _playerHealth;
-        private GameObject _shadowQuad;
-        private Renderer _quadRenderer;
-        private Material _runtimeMaterial;
+        private GameObject _shadowObj;
+        private SpriteRenderer _spriteRenderer;
         private Texture2D _runtimeTexture;
+        private Sprite _runtimeSprite;
         private readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
 
         private void Awake()
@@ -55,52 +56,37 @@ namespace Se7en.Visuals
 
         private void CreateShadowVisual()
         {
-            _runtimeTexture = GenerateSoftRingTexture(64);
+            const int texSize = 64;
+            _runtimeTexture = GenerateSoftRingTexture(texSize);
+            _runtimeSprite = Sprite.Create(
+                _runtimeTexture,
+                new Rect(0f, 0f, texSize, texSize),
+                new Vector2(0.5f, 0.5f),
+                texSize);
 
-            Shader shader = Shader.Find("Sprites/Default");
-            if (shader == null)
-            {
-                shader = Shader.Find("Unlit/Transparent");
-            }
+            _shadowObj = new GameObject("Char9_DropShadowRing");
+            _shadowObj.hideFlags = HideFlags.DontSave;
 
-            _runtimeMaterial = new Material(shader)
-            {
-                mainTexture = _runtimeTexture,
-                color = new Color(shadowTint.r, shadowTint.g, shadowTint.b, groundedAlpha)
-            };
-
-            _shadowQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            _shadowQuad.name = "Char9_DropShadowRing";
-            _shadowQuad.hideFlags = HideFlags.DontSave;
-
-            // Đảm bảo tuyệt đối không có Collider
-            Collider col = _shadowQuad.GetComponent<Collider>();
-            if (col != null)
-            {
-                Destroy(col);
-            }
-
-            _quadRenderer = _shadowQuad.GetComponent<Renderer>();
-            if (_quadRenderer != null)
-            {
-                _quadRenderer.sharedMaterial = _runtimeMaterial;
-                _quadRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                _quadRenderer.receiveShadows = false;
-            }
+            _spriteRenderer = _shadowObj.AddComponent<SpriteRenderer>();
+            _spriteRenderer.sprite = _runtimeSprite;
+            _spriteRenderer.color = new Color(shadowTint.r, shadowTint.g, shadowTint.b, groundedAlpha);
+            _spriteRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _spriteRenderer.receiveShadows = false;
+            _spriteRenderer.sortingOrder = 2;
         }
 
         private void LateUpdate()
         {
-            if (_shadowQuad == null || _runtimeMaterial == null)
+            if (_shadowObj == null || _spriteRenderer == null)
             {
                 return;
             }
 
             if (_playerHealth != null && _playerHealth.IsDead)
             {
-                if (_shadowQuad.activeSelf)
+                if (_shadowObj.activeSelf)
                 {
-                    _shadowQuad.SetActive(false);
+                    _shadowObj.SetActive(false);
                 }
                 return;
             }
@@ -134,16 +120,16 @@ namespace Se7en.Visuals
 
             if (!foundGround)
             {
-                if (_shadowQuad.activeSelf)
+                if (_shadowObj.activeSelf)
                 {
-                    _shadowQuad.SetActive(false);
+                    _shadowObj.SetActive(false);
                 }
                 return;
             }
 
-            if (!_shadowQuad.activeSelf)
+            if (!_shadowObj.activeSelf)
             {
-                _shadowQuad.SetActive(true);
+                _shadowObj.SetActive(true);
             }
 
             float heightAboveGround = Mathf.Max(0f, transform.position.y - bestHit.point.y);
@@ -153,13 +139,13 @@ namespace Se7en.Visuals
             float alpha = Mathf.Lerp(groundedAlpha, airAlpha, t);
             float diameter = radius * 2f;
 
-            _shadowQuad.transform.position = bestHit.point + bestHit.normal * surfaceOffset;
-            _shadowQuad.transform.rotation = Quaternion.FromToRotation(Vector3.up, bestHit.normal) * Quaternion.Euler(90f, 0f, 0f);
-            _shadowQuad.transform.localScale = new Vector3(diameter, diameter, 1f);
+            _shadowObj.transform.position = bestHit.point + bestHit.normal * surfaceOffset;
+            _shadowObj.transform.rotation = Quaternion.FromToRotation(Vector3.up, bestHit.normal) * Quaternion.Euler(90f, 0f, 0f);
+            _shadowObj.transform.localScale = new Vector3(diameter, diameter, 1f);
 
             Color c = shadowTint;
             c.a = alpha;
-            _runtimeMaterial.color = c;
+            _spriteRenderer.color = c;
         }
 
         private static Texture2D GenerateSoftRingTexture(int size)
@@ -179,10 +165,10 @@ namespace Se7en.Visuals
                     float dy = (y - half) / half;
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
 
-                    // Tâm tối mềm + viền vòng định vị mảnh rõ mép đáp
-                    float core = Mathf.Clamp01(1f - Mathf.SmoothStep(0.15f, 0.96f, r)) * 0.82f;
-                    float ring = Mathf.Exp(-Mathf.Pow((r - 0.84f) / 0.08f, 2f)) * 0.65f;
-                    float edgeFade = 1f - Mathf.SmoothStep(0.92f, 1.0f, r);
+                    // Tâm tối mềm + viền vòng định vị rõ mép đáp
+                    float core = (1f - SmoothRange(0.18f, 0.92f, r)) * 0.80f;
+                    float ring = Mathf.Exp(-Mathf.Pow((r - 0.84f) / 0.075f, 2f)) * 0.90f;
+                    float edgeFade = 1f - SmoothRange(0.92f, 1.0f, r);
                     float a = Mathf.Clamp01((core + ring) * edgeFade);
 
                     tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
@@ -193,10 +179,16 @@ namespace Se7en.Visuals
             return tex;
         }
 
+        private static float SmoothRange(float edge0, float edge1, float x)
+        {
+            float t = Mathf.InverseLerp(edge0, edge1, x);
+            return Mathf.SmoothStep(0f, 1f, t);
+        }
+
         private void OnDestroy()
         {
-            if (_shadowQuad != null) Destroy(_shadowQuad);
-            if (_runtimeMaterial != null) Destroy(_runtimeMaterial);
+            if (_shadowObj != null) Destroy(_shadowObj);
+            if (_runtimeSprite != null) Destroy(_runtimeSprite);
             if (_runtimeTexture != null) Destroy(_runtimeTexture);
         }
     }

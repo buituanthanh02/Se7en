@@ -1,0 +1,243 @@
+using Se7en.Gameplay;
+using Se7en.Hazards;
+using Se7en.Visuals;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Se7en.EditorTools
+{
+    /// <summary>
+    /// Công cụ Editor triển khai phiếu 004 (Harder Loop) theo từng mốc commit nhỏ [004-P0] / [004-P1] / [004-P2].
+    /// </summary>
+    public static class Se7enHarderLoop004Setup
+    {
+        private const string PrefabHazardFolder = "Assets/_Project/Prefabs/Hazards";
+        private const string MovingHazardPrefabPath = PrefabHazardFolder + "/MovingHazard_LaserBar.prefab";
+        private const string MatFolder = "Assets/_Project/Materials";
+
+        private static readonly Color RedDanger = new Color(1.0f, 0.23f, 0.19f, 1f);
+
+        [MenuItem("Tools/Se7en/004 Step 1 - P0 Moving Hazards")]
+        public static void ApplyP0MovingHazards()
+        {
+            EnsureFolders();
+
+            GameObject gameplay = GameObject.Find("Gameplay");
+            if (gameplay == null)
+            {
+                Debug.LogError("[Se7en004-P0] Không tìm thấy Gameplay root!");
+                return;
+            }
+
+            // Gắn GameModeController ngay trên Gameplay root để luôn chạy ở ExecutionOrder -500
+            if (gameplay.GetComponent<GameModeController>() == null)
+            {
+                gameplay.AddComponent<GameModeController>();
+            }
+
+            GameObject prefab = CreateOrUpdateMovingHazardPrefab();
+            Material matDarkMetal = AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/Mat_DarkMetal.mat");
+            Material matStripe = AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/Mat_HazardStripe.mat");
+
+            // 1. P0 Hazard động #1: Quét chậm trên Table 2 .001 (giữa cửa Vent 1 và nút Cyan — đọc rõ ngay khi sang Phòng 2)
+            SpawnOrUpdateMovingHazard(
+                gameplay.transform,
+                prefab,
+                "MovingHazard_Room2_Table1",
+                new Vector3(20.04f, 5.66f, -15.20f),
+                new Vector3(4.50f, 0.24f, 0.28f),
+                Vector3.forward,
+                amplitude: 1.25f,
+                cyclePeriod: 3.60f,
+                phaseOffset: 0.0f,
+                onlyInHardMode: false,
+                hardSpeedMult: 1.30f);
+            BuildTrackRails(gameplay.transform, "MovingHazard_Room2_Table1_Rails", new Vector3(20.04f, 5.49f, -15.20f), 4.50f, 2.75f, matDarkMetal, matStripe, false);
+
+            // 2. P0 Hazard động #2: Quét chậm trên mặt bàn rộng Tea Table (trước khung nâu, dễ canh nhảy từ xa)
+            SpawnOrUpdateMovingHazard(
+                gameplay.transform,
+                prefab,
+                "MovingHazard_Room2_TeaTable",
+                new Vector3(33.00f, 9.34f, 0.05f),
+                new Vector3(6.80f, 0.26f, 0.30f),
+                Vector3.forward,
+                amplitude: 1.15f,
+                cyclePeriod: 3.40f,
+                phaseOffset: 0.35f,
+                onlyInHardMode: false,
+                hardSpeedMult: 1.30f);
+            BuildTrackRails(gameplay.transform, "MovingHazard_Room2_TeaTable_Rails", new Vector3(33.00f, 9.17f, 0.05f), 6.80f, 2.55f, matDarkMetal, matStripe, false);
+
+            SaveSceneAndAssets();
+            Debug.Log("[Se7en004-P0] Hoàn tất Step 1: Prefab MovingHazard_LaserBar + 2 hazard động Phòng 2 (Table 2 .001 & Tea Table) kèm ray dẫn hướng.");
+        }
+
+        private static void EnsureFolders()
+        {
+            if (!AssetDatabase.IsValidFolder(PrefabHazardFolder))
+            {
+                AssetDatabase.CreateFolder("Assets/_Project/Prefabs", "Hazards");
+            }
+        }
+
+        public static GameObject CreateOrUpdateMovingHazardPrefab()
+        {
+            EnsureFolders();
+
+            Material matRedGlow = AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/Mat_DangerRedGlow.mat");
+            Material matStripe = AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/Mat_HazardStripe.mat");
+
+            GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            temp.name = "MovingHazard_LaserBar";
+            temp.transform.localScale = Vector3.one;
+
+            BoxCollider col = temp.GetComponent<BoxCollider>();
+            col.isTrigger = true;
+
+            Rigidbody rb = temp.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+            Renderer rend = temp.GetComponent<Renderer>();
+            if (rend != null && matRedGlow != null)
+            {
+                rend.sharedMaterial = matRedGlow;
+            }
+
+            ButtonGlowPulse pulse = temp.AddComponent<ButtonGlowPulse>();
+            SerializedObject pSo = new SerializedObject(pulse);
+            pSo.FindProperty("glowColor").colorValue = RedDanger;
+            pSo.FindProperty("cyclePeriod").floatValue = 0.75f;
+            pSo.FindProperty("minIntensity").floatValue = 0.75f;
+            pSo.FindProperty("maxIntensity").floatValue = 1.30f;
+            pSo.FindProperty("hdrMultiplier").floatValue = 2.0f;
+            pSo.ApplyModifiedPropertiesWithoutUndo();
+
+            temp.AddComponent<HazardZone>();
+            temp.AddComponent<MovingHazard>();
+
+            // 2 đầu chụp sọc đen-vàng (visual-only, KHÔNG collider) giúp nhìn rõ vật thể chuyển động
+            CreateChildCap(temp.transform, "EndCap_Left", new Vector3(-0.5f, 0f, 0f), new Vector3(0.06f, 1.35f, 1.35f), matStripe);
+            CreateChildCap(temp.transform, "EndCap_Right", new Vector3(0.5f, 0f, 0f), new Vector3(0.06f, 1.35f, 1.35f), matStripe);
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(temp, MovingHazardPrefabPath);
+            Object.DestroyImmediate(temp);
+            return saved;
+        }
+
+        private static void CreateChildCap(Transform parent, string name, Vector3 localPos, Vector3 localScale, Material mat)
+        {
+            GameObject cap = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cap.name = name;
+            cap.transform.SetParent(parent, false);
+            cap.transform.localPosition = localPos;
+            cap.transform.localScale = localScale;
+            Collider c = cap.GetComponent<Collider>();
+            if (c != null) Object.DestroyImmediate(c);
+            Renderer r = cap.GetComponent<Renderer>();
+            if (r != null && mat != null) r.sharedMaterial = mat;
+        }
+
+        public static GameObject SpawnOrUpdateMovingHazard(
+            Transform parent,
+            GameObject prefab,
+            string objName,
+            Vector3 worldPos,
+            Vector3 worldScale,
+            Vector3 moveAxis,
+            float amplitude,
+            float cyclePeriod,
+            float phaseOffset,
+            bool onlyInHardMode,
+            float hardSpeedMult)
+        {
+            Transform existing = parent.Find(objName);
+            if (existing != null)
+            {
+                Object.DestroyImmediate(existing.gameObject);
+            }
+
+            GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = objName;
+            go.transform.position = worldPos;
+            go.transform.rotation = Quaternion.identity;
+            go.transform.localScale = worldScale;
+
+            MovingHazard mh = go.GetComponent<MovingHazard>();
+            SerializedObject so = new SerializedObject(mh);
+            so.FindProperty("moveAxis").vector3Value = moveAxis;
+            so.FindProperty("amplitude").floatValue = amplitude;
+            so.FindProperty("cyclePeriod").floatValue = cyclePeriod;
+            so.FindProperty("phaseOffset").floatValue = phaseOffset;
+            so.FindProperty("useSmoothSine").boolValue = true;
+            so.FindProperty("onlyInHardMode").boolValue = onlyInHardMode;
+            so.FindProperty("hardModeSpeedMultiplier").floatValue = hardSpeedMult;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            return go;
+        }
+
+        public static GameObject BuildTrackRails(
+            Transform parent,
+            string groupName,
+            Vector3 centerOnSurface,
+            float barWidthX,
+            float travelLengthZ,
+            Material railMat,
+            Material endCapMat,
+            bool onlyInHardMode)
+        {
+            Transform existing = parent.Find(groupName);
+            if (existing != null)
+            {
+                Object.DestroyImmediate(existing.gameObject);
+            }
+
+            GameObject group = new GameObject(groupName);
+            group.transform.SetParent(parent, false);
+            group.transform.position = centerOnSurface;
+
+            float halfX = barWidthX * 0.5f;
+            CreateVisualBox(group.transform, "Rail_Left", new Vector3(-halfX, 0.02f, 0f), new Vector3(0.14f, 0.04f, travelLengthZ), railMat);
+            CreateVisualBox(group.transform, "Rail_Right", new Vector3(halfX, 0.02f, 0f), new Vector3(0.14f, 0.04f, travelLengthZ), railMat);
+
+            float halfZ = travelLengthZ * 0.5f;
+            CreateVisualBox(group.transform, "Stop_FrontLeft", new Vector3(-halfX, 0.08f, -halfZ), new Vector3(0.22f, 0.14f, 0.16f), endCapMat);
+            CreateVisualBox(group.transform, "Stop_FrontRight", new Vector3(halfX, 0.08f, -halfZ), new Vector3(0.22f, 0.14f, 0.16f), endCapMat);
+            CreateVisualBox(group.transform, "Stop_BackLeft", new Vector3(-halfX, 0.08f, halfZ), new Vector3(0.22f, 0.14f, 0.16f), endCapMat);
+            CreateVisualBox(group.transform, "Stop_BackRight", new Vector3(halfX, 0.08f, halfZ), new Vector3(0.22f, 0.14f, 0.16f), endCapMat);
+
+            if (onlyInHardMode)
+            {
+                // Dùng Day2VisualGate (thêm ở bước P1) khi cần ẩn ray ở Ngày 1
+            }
+
+            return group;
+        }
+
+        public static void CreateVisualBox(Transform parent, string name, Vector3 localPos, Vector3 localScale, Material mat)
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            box.transform.SetParent(parent, false);
+            box.transform.localPosition = localPos;
+            box.transform.localScale = localScale;
+            Collider col = box.GetComponent<Collider>();
+            if (col != null) Object.DestroyImmediate(col);
+            Renderer r = box.GetComponent<Renderer>();
+            if (r != null && mat != null) r.sharedMaterial = mat;
+        }
+
+        public static void SaveSceneAndAssets()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+        }
+    }
+}

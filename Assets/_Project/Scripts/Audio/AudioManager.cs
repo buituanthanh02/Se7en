@@ -64,6 +64,20 @@ namespace Se7en.Audio
         public void PlayWin() => PlayClip(winClip, 0.95f, 1f);
         public void PlayUiClick() => PlayClip(uiClickClip, 0.65f, 1f);
 
+        /// <summary>Âm thanh rợn thắt cổ họng lúc Fake-Win hù (tái dùng clip có sẵn, hạ pitch trầm).</summary>
+        public void PlayFakeWinScare()
+        {
+            // Dùng chung 1 pitch thấp trên _sfxSource để hai lớp âm trầm hòa nhịp (tránh ghi đè pitch giữa 2 PlayOneShot).
+            PlayClip(deathClip, 0.90f, 0.54f);
+            PlayClip(doorOpenClip, 0.50f, 0.54f);
+        }
+
+        /// <summary>Âm thanh cảnh báo nhẹ trước lượt quét của hazard động hoặc laser nhấp nháy.</summary>
+        public void PlayHazardWarning()
+        {
+            PlayClip(interactClickClip != null ? interactClickClip : promptPopClip, 0.34f, 1.38f);
+        }
+
         private void PlayClip(AudioClip clip, float volumeScale, float pitch)
         {
             if (clip == null || _sfxSource == null)

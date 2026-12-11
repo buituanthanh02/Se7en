@@ -3632,7 +3632,7 @@ MonoBehaviour:
   canvasGroup: {fileID: 200643411}
   hintText: {fileID: 1584553322}
   textOutline: {fileID: 1584553321}
-  skewEffect: {fileID: 1584553320}
+  skewEffect: {fileID: 1584553324}
   day1Message: "\u1ED0ng gi\xF3... ch\u1EC9 trong m\u01A1 t\xF4i m\u1EDBi chui \u0111\u01B0\u1EE3c
     v\xE0o \u0111\xE2y."
   day1Color: {r: 0.96, g: 0.98, b: 1, a: 0.68}
@@ -5030,21 +5030,6 @@ MonoBehaviour:
   spinDegreesPerSecond: {x: 32, y: -45, z: 26}
   enableHallucinationTwitch: 1
   disableColliderInHardMode: 1
---- !u!115 &325400159
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: TextSkewEffect
-  m_Namespace: Se7en.Visuals
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &325882336
 GameObject:
   m_ObjectHideFlags: 0
@@ -13305,7 +13290,7 @@ GameObject:
   - component: {fileID: 611101163}
   - component: {fileID: 611101162}
   - component: {fileID: 611101161}
-  - component: {fileID: 611101160}
+  - component: {fileID: 611101164}
   m_Layer: 0
   m_Name: HintText
   m_TagString: Untagged
@@ -13332,19 +13317,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &611101160
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 611101158}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 325400159}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  skewDegrees: 8
 --- !u!114 &611101161
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13403,6 +13375,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 611101158}
   m_CullTransparentMesh: 1
+--- !u!114 &611101164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611101158}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e791e46911c1bf543815f5368ca450a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skewDegrees: 8
 --- !u!1 &622533495
 GameObject:
   m_ObjectHideFlags: 0
@@ -13509,7 +13494,7 @@ GameObject:
   - component: {fileID: 629008057}
   - component: {fileID: 629008056}
   - component: {fileID: 629008055}
-  - component: {fileID: 629008054}
+  - component: {fileID: 629008058}
   m_Layer: 0
   m_Name: HintText
   m_TagString: Untagged
@@ -13536,19 +13521,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &629008054
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 629008052}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 325400159}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  skewDegrees: 8
 --- !u!114 &629008055
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13606,6 +13578,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 629008052}
   m_CullTransparentMesh: 1
+--- !u!114 &629008058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 629008052}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e791e46911c1bf543815f5368ca450a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skewDegrees: 8
 --- !u!1 &655092322
 GameObject:
   m_ObjectHideFlags: 0
@@ -18933,7 +18918,7 @@ MonoBehaviour:
   canvasGroup: {fileID: 976093186}
   hintText: {fileID: 611101162}
   textOutline: {fileID: 611101161}
-  skewEffect: {fileID: 611101160}
+  skewEffect: {fileID: 611101164}
   day1Message: "M\u1EB9 t\u1EEBng n\xF3i: l\u1EE1 m\u01A1 g\xEC th\xEC t\xECm c\u1EEDa
     s\xE1ng m\xE0 b\u01B0\u1EDBc ra."
   day1Color: {r: 0.96, g: 0.98, b: 1, a: 0.68}
@@ -20298,7 +20283,7 @@ GameObject:
   - component: {fileID: 1098353889}
   - component: {fileID: 1098353888}
   - component: {fileID: 1098353887}
-  - component: {fileID: 1098353886}
+  - component: {fileID: 1098353890}
   m_Layer: 0
   m_Name: HintText
   m_TagString: Untagged
@@ -20325,19 +20310,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1098353886
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1098353884}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 325400159}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  skewDegrees: 8
 --- !u!114 &1098353887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20395,6 +20367,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1098353884}
   m_CullTransparentMesh: 1
+--- !u!114 &1098353890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1098353884}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e791e46911c1bf543815f5368ca450a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skewDegrees: 8
 --- !u!1001 &1109756867
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27467,7 +27452,7 @@ GameObject:
   - component: {fileID: 1584553323}
   - component: {fileID: 1584553322}
   - component: {fileID: 1584553321}
-  - component: {fileID: 1584553320}
+  - component: {fileID: 1584553324}
   m_Layer: 0
   m_Name: HintText
   m_TagString: Untagged
@@ -27494,19 +27479,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1584553320
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1584553318}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 325400159}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  skewDegrees: 8
 --- !u!114 &1584553321
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27565,6 +27537,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1584553318}
   m_CullTransparentMesh: 1
+--- !u!114 &1584553324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1584553318}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e791e46911c1bf543815f5368ca450a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skewDegrees: 8
 --- !u!1 &1586682771
 GameObject:
   m_ObjectHideFlags: 0
@@ -27859,7 +27844,7 @@ MonoBehaviour:
   canvasGroup: {fileID: 1597350129}
   hintText: {fileID: 1098353888}
   textOutline: {fileID: 1098353887}
-  skewEffect: {fileID: 1098353886}
+  skewEffect: {fileID: 1098353890}
   day1Message: "H\u01A1i n\xF3ng... l\u1EDBp h\u1ECDc h\xF4m nay sao l\u1EA1..."
   day1Color: {r: 0.96, g: 0.98, b: 1, a: 0.68}
   day2Message: "\u0110\u1EEANG TIN TI\u1EBENG CHU\xD4NG..."
@@ -28723,7 +28708,7 @@ MonoBehaviour:
   bellTriggerTime: 1.5
   silenceHoldDuration: 1.2
   lineStaggerInterval: 1.2
-  finalLineHoldDuration: 1.45
+  finalLineHoldDuration: 1.2
   settledWhiteAlpha: 0.35
 --- !u!1 &1669916374 stripped
 GameObject:
@@ -29130,7 +29115,7 @@ MonoBehaviour:
   canvasGroup: {fileID: 1688164455}
   hintText: {fileID: 629008056}
   textOutline: {fileID: 629008055}
-  skewEffect: {fileID: 629008054}
+  skewEffect: {fileID: 629008058}
   day1Message: "C\xF3 ti\u1EBFng chu\xF4ng... \u0111\xE2u \u0111\xF3 r\u1EA5t xa..."
   day1Color: {r: 0.749, g: 0.91, b: 1, a: 0.72}
   day2Message: "\u0110\u1EEANG D\u1EEANG L\u1EA0I..."

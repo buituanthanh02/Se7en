@@ -53,7 +53,7 @@ namespace Se7en.Visuals
 
         [Tooltip("Thời gian giữ đọc sau khi dòng 3 hiện lên trước khi mở panel Win (giây).")]
         [Min(0.5f)]
-        [SerializeField] private float finalLineHoldDuration = 1.45f;
+        [SerializeField] private float finalLineHoldDuration = 1.20f;
 
         [Tooltip("Độ mờ alpha của lớp trắng giữ lại phía sau bảng Win Ngày 2 (không chặn nút).")]
         [Range(0.1f, 0.6f)]

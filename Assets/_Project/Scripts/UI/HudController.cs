@@ -4,6 +4,7 @@ using Se7en.CameraSystem;
 using Se7en.Gameplay;
 using Se7en.Hazards;
 using Se7en.Interaction;
+using Se7en.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -42,14 +43,6 @@ namespace Se7en.UI
         [Tooltip("Thanh nhấn màu bên trái Objective Tracker (đổi sang màu vàng khi vào Ngày 2).")]
         [SerializeField] private Image objectiveAccentBar;
 
-        [Tooltip("Thời gian giữ nguyên bảng Win thật đúng đề PDF trước khi chạy hiệu ứng hù (giây thực).")]
-        [Min(0.5f)]
-        [SerializeField] private float fakeWinScareDelay = 1.5f;
-
-        [Tooltip("Thời lượng nhấp nháy đèn cục bộ trong khoảnh khắc hù (giây thực).")]
-        [Min(0.2f)]
-        [SerializeField] private float scareFlickerDuration = 0.65f;
-
         [Tooltip("Thời lượng rung camera khi chạy hiệu ứng hù (giây).")]
         [Min(0.1f)]
         [SerializeField] private float scareShakeDuration = 0.65f;
@@ -63,6 +56,30 @@ namespace Se7en.UI
 
         [Tooltip("Màu vàng nổi bật của Objective Tracker khi đang ở Ngày 2.")]
         [SerializeField] private Color hardModeObjectiveColor = new Color(1.0f, 0.85f, 0.28f, 1f);
+
+        [Header("Main Menu & Màn hình hù (V2)")]
+        [Tooltip("Panel Main Menu hiện khi mới mở game hoặc bấm Menu chính từ Pause.")]
+        [SerializeField] private GameObject mainMenuPanel;
+
+        [SerializeField] private Button mainMenuPlayButton;
+        [SerializeField] private Button mainMenuSettingsButton;
+        [SerializeField] private Button mainMenuQuitButton;
+
+        [Tooltip("Nút quay về Main Menu đặt trong bảng Pause.")]
+        [SerializeField] private Button pauseMainMenuButton;
+
+        [Tooltip("Các cụm HUD gameplay sẽ ẩn tạm khi đang đứng ở Main Menu.")]
+        [SerializeField] private GameObject[] gameplayHudGroups;
+
+        [Tooltip("Tấm phủ toàn màn hình cho phân đoạn hù tâm lý khi bấm Tiếp tục sau khi thắng Ngày 1.")]
+        [SerializeField] private Image horrorScareOverlay;
+
+        [Tooltip("Dòng chữ glitch kinh dị chạy giữa màn hình trong lúc hù.")]
+        [SerializeField] private Text horrorScareText;
+
+        [Tooltip("Tổng thời lượng chuỗi hù đa nhịp trước khi hiện lời mời vào Ngày 2 (giây thực).")]
+        [Min(1.2f)]
+        [SerializeField] private float horrorSequenceDuration = 2.35f;
 
         [Header("Pause & Cài đặt (Esc)")]
         [SerializeField] private GameObject pausePanel;
@@ -107,9 +124,13 @@ namespace Se7en.UI
         [SerializeField] private float room2BoundaryX = 17.5f;
 
         private bool _isPaused;
+        private bool _isInMainMenu;
+        private bool _settingsOpenedFromMainMenu;
         private bool _isResetting;
+        private bool _awaitingHorrorTrigger;
         private float _elapsedRunSeconds;
         private int _lastObjectiveStage = -1;
+        private PlayerMovement _playerMovement;
         private Coroutine _deathFlashRoutine;
         private Coroutine _fadeRoutine;
         private Coroutine _fakeWinRoutine;
@@ -121,9 +142,13 @@ namespace Se7en.UI
             if (resetButton != null) resetButton.onClick.AddListener(HandleResetClicked);
             if (pauseButton != null) pauseButton.onClick.AddListener(TogglePause);
             if (statusResetButton != null) statusResetButton.onClick.AddListener(HandleResetClicked);
-            if (statusDay2Button != null) statusDay2Button.onClick.AddListener(HandleDay2Clicked);
+            if (statusDay2Button != null) statusDay2Button.onClick.AddListener(HandleDay2OrContinueClicked);
             if (resumeButton != null) resumeButton.onClick.AddListener(ResumeGame);
             if (pauseResetButton != null) pauseResetButton.onClick.AddListener(HandleResetClicked);
+            if (pauseMainMenuButton != null) pauseMainMenuButton.onClick.AddListener(HandleReturnToMainMenuClicked);
+            if (mainMenuPlayButton != null) mainMenuPlayButton.onClick.AddListener(HandleMainMenuPlayClicked);
+            if (mainMenuSettingsButton != null) mainMenuSettingsButton.onClick.AddListener(HandleMainMenuSettingsClicked);
+            if (mainMenuQuitButton != null) mainMenuQuitButton.onClick.AddListener(HandleMainMenuQuitClicked);
 
             if (volumeSlider != null) volumeSlider.onValueChanged.AddListener(HandleVolumeChanged);
             if (sensitivitySlider != null) sensitivitySlider.onValueChanged.AddListener(HandleSensitivityChanged);
@@ -144,9 +169,13 @@ namespace Se7en.UI
             if (resetButton != null) resetButton.onClick.RemoveListener(HandleResetClicked);
             if (pauseButton != null) pauseButton.onClick.RemoveListener(TogglePause);
             if (statusResetButton != null) statusResetButton.onClick.RemoveListener(HandleResetClicked);
-            if (statusDay2Button != null) statusDay2Button.onClick.RemoveListener(HandleDay2Clicked);
+            if (statusDay2Button != null) statusDay2Button.onClick.RemoveListener(HandleDay2OrContinueClicked);
             if (resumeButton != null) resumeButton.onClick.RemoveListener(ResumeGame);
             if (pauseResetButton != null) pauseResetButton.onClick.RemoveListener(HandleResetClicked);
+            if (pauseMainMenuButton != null) pauseMainMenuButton.onClick.RemoveListener(HandleReturnToMainMenuClicked);
+            if (mainMenuPlayButton != null) mainMenuPlayButton.onClick.RemoveListener(HandleMainMenuPlayClicked);
+            if (mainMenuSettingsButton != null) mainMenuSettingsButton.onClick.RemoveListener(HandleMainMenuSettingsClicked);
+            if (mainMenuQuitButton != null) mainMenuQuitButton.onClick.RemoveListener(HandleMainMenuQuitClicked);
 
             if (volumeSlider != null) volumeSlider.onValueChanged.RemoveListener(HandleVolumeChanged);
             if (sensitivitySlider != null) sensitivitySlider.onValueChanged.RemoveListener(HandleSensitivityChanged);
@@ -167,12 +196,16 @@ namespace Se7en.UI
             Time.timeScale = 1f;
             _isPaused = false;
             _isResetting = false;
+            _awaitingHorrorTrigger = false;
+            _settingsOpenedFromMainMenu = false;
             _elapsedRunSeconds = 0f;
             _lastObjectiveStage = -1;
 
             if (freeCamera == null) freeCamera = FindObjectOfType<ThirdPersonFreeCamera>();
             if (worldInteractPrompt == null) worldInteractPrompt = FindObjectOfType<WorldInteractPrompt>(true);
             if (room2PlatformButton == null) room2PlatformButton = FindObjectOfType<PlatformButton>();
+            if (playerHealth != null) _playerMovement = playerHealth.GetComponent<PlayerMovement>();
+            if (_playerMovement == null) _playerMovement = FindObjectOfType<PlayerMovement>();
 
             if (worldInteractPrompt != null && playerInteractor != null)
             {
@@ -181,31 +214,92 @@ namespace Se7en.UI
 
             if (statusPanel != null) statusPanel.SetActive(false);
             if (pausePanel != null) pausePanel.SetActive(false);
+            if (horrorScareOverlay != null) horrorScareOverlay.gameObject.SetActive(false);
 
             InitDeathFlashOverlay();
             StartFadeIn();
             UpdateSpeedrunTimerDisplay();
             UpdateObjectiveTracker();
+            SyncSettingsControls();
+
+            bool showMenu = mainMenuPanel != null && GameModeController.ShouldShowMainMenu;
+            SetMainMenuState(showMenu);
+        }
+
+        private void SetMainMenuState(bool showMenu)
+        {
+            _isInMainMenu = showMenu;
+            if (mainMenuPanel != null) mainMenuPanel.SetActive(showMenu);
+
+            if (gameplayHudGroups != null)
+            {
+                for (int i = 0; i < gameplayHudGroups.Length; i++)
+                {
+                    if (gameplayHudGroups[i] != null)
+                    {
+                        gameplayHudGroups[i].SetActive(!showMenu);
+                    }
+                }
+            }
+
+            if (_playerMovement != null)
+            {
+                _playerMovement.CanControl = !showMenu;
+            }
 
             if (freeCamera != null)
             {
-                freeCamera.SetUiCursorMode(false);
+                freeCamera.SetMenuOrbitMode(showMenu);
+                freeCamera.SetUiCursorMode(showMenu);
             }
+        }
 
+        private void HandleMainMenuPlayClicked()
+        {
+            PlayUiClick();
+            _elapsedRunSeconds = 0f;
+            UpdateSpeedrunTimerDisplay();
+            SetMainMenuState(false);
+        }
+
+        private void HandleMainMenuSettingsClicked()
+        {
+            PlayUiClick();
+            _settingsOpenedFromMainMenu = true;
+            if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
             SyncSettingsControls();
+            if (pausePanel != null) pausePanel.SetActive(true);
+        }
+
+        private void HandleMainMenuQuitClicked()
+        {
+            PlayUiClick();
+            Application.Quit();
+        }
+
+        private void HandleReturnToMainMenuClicked()
+        {
+            GameModeController.RequestNormalModeForNextLoad(showMainMenu: true);
+            ReloadCurrentScene();
         }
 
         private void Update()
         {
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (!_isResetting && (playerHealth == null || (!playerHealth.IsDead && !playerHealth.HasWon)))
+                if (_isInMainMenu)
+                {
+                    if (_settingsOpenedFromMainMenu) ResumeGame();
+                    return;
+                }
+
+                if (!_isResetting && _fakeWinRoutine == null && (playerHealth == null || (!playerHealth.IsDead && !playerHealth.HasWon)))
                 {
                     TogglePause();
                 }
             }
 
-            bool isRunning = !_isPaused && !_isResetting && (playerHealth == null || (!playerHealth.IsDead && !playerHealth.HasWon));
+            bool isRunning = !_isInMainMenu && !_isPaused && !_isResetting && (playerHealth == null || (!playerHealth.IsDead && !playerHealth.HasWon));
             if (isRunning)
             {
                 _elapsedRunSeconds += Time.deltaTime;
@@ -251,6 +345,14 @@ namespace Se7en.UI
         private void ResumeGame()
         {
             PlayUiClick();
+            if (_settingsOpenedFromMainMenu)
+            {
+                _settingsOpenedFromMainMenu = false;
+                if (pausePanel != null) pausePanel.SetActive(false);
+                if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
+                return;
+            }
+
             _isPaused = false;
             Time.timeScale = 1f;
             if (pausePanel != null) pausePanel.SetActive(false);
@@ -327,43 +429,44 @@ namespace Se7en.UI
 
             if (GameModeController.IsHardMode)
             {
+                _awaitingHorrorTrigger = false;
                 if (statusTitleText != null)
                 {
-                    statusTitleText.text = "CHIẾN THẮNG NGÀY 2!\nĐã vượt qua chế độ Khó!\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
+                    statusTitleText.text = "CHIẾN THẮNG NGÀY 2!\nBạn đã thoát khỏi cơn hỗn loạn!\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
                 }
                 ConfigureStatusButtons(showDay2Button: true, day2Label: "Chơi lại Ngày 2", resetLabel: "Về Ngày 1 (Reset)");
                 return;
             }
 
-            // Luôn hiện bảng Win thật đúng đề PDF trước khi chạy hiệu ứng hù (không giấu, không auto-reload).
+            // Hiện bảng Win thật đúng đề PDF NGAY LẬP TỨC kèm 2 nút rõ ràng (không tự đổi nút sau 1.5s gây bấm nhầm).
+            // Bấm "Tiếp tục →" mới kích hoạt phân đoạn hù đa nhịp và mở lời mời sang Ngày 2!
+            _awaitingHorrorTrigger = true;
             if (statusTitleText != null)
             {
                 statusTitleText.text = "CHIẾN THẮNG!\nĐã vượt qua toàn bộ 2 phòng\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
             }
-            ConfigureStatusButtons(showDay2Button: false, day2Label: "Vào Ngày 2 →", resetLabel: "Chơi lại (Reset)");
-
-            if (_fakeWinRoutine != null) StopCoroutine(_fakeWinRoutine);
-            _fakeWinRoutine = StartCoroutine(FakeWinScareRoutine());
+            ConfigureStatusButtons(showDay2Button: true, day2Label: "Tiếp tục →", resetLabel: "Chơi lại (Reset)");
         }
 
-        private IEnumerator FakeWinScareRoutine()
+        private void HandleDay2OrContinueClicked()
         {
-            yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, fakeWinScareDelay));
-
-            if (_isResetting || statusPanel == null || !statusPanel.activeSelf)
+            if (_awaitingHorrorTrigger && !GameModeController.IsHardMode)
             {
-                _fakeWinRoutine = null;
-                yield break;
+                _awaitingHorrorTrigger = false;
+                PlayUiClick();
+                if (_fakeWinRoutine != null) StopCoroutine(_fakeWinRoutine);
+                _fakeWinRoutine = StartCoroutine(PsychologicalHorrorRevealRoutine());
+                return;
             }
 
-            // Hiệu ứng hù ngắn: SFX lạ trầm + camera shake nhẹ + flash viền tối đỏ (dưới StatusPanel) + nhấp nháy đèn cục bộ.
-            if (AudioManager.Instance != null)
-            {
-                AudioManager.Instance.PlayFakeWinScare();
-            }
+            GameModeController.RequestHardModeForNextLoad();
+            ReloadCurrentScene();
+        }
 
-            ThirdPersonFreeCamera.RequestShake(scareShakeDuration, scareShakeMagnitude);
-            HandleDeathImpactStarted();
+        private IEnumerator PsychologicalHorrorRevealRoutine()
+        {
+            // Ẩn tạm bảng Win để toàn màn hình tập trung vào phân đoạn hù 3 nhịp
+            if (statusPanel != null) statusPanel.SetActive(false);
 
             float[] originalIntensities = null;
             if (scareFlickerLights != null && scareFlickerLights.Length > 0)
@@ -373,37 +476,128 @@ namespace Se7en.UI
                 {
                     originalIntensities[i] = scareFlickerLights[i] != null ? scareFlickerLights[i].intensity : 0f;
                 }
-
-                float elapsed = 0f;
-                float duration = Mathf.Max(0.2f, scareFlickerDuration);
-                while (elapsed < duration && !_isResetting)
-                {
-                    elapsed += Time.unscaledDeltaTime;
-                    float t = Mathf.Clamp01(elapsed / duration);
-                    // Nhịp chớp tắt bất thường rồi tối nhẹ về cuối (chỉ xảy ra trong khoảnh khắc hù).
-                    float flicker = (Mathf.Sin(t * Mathf.PI * 11f) > 0.1f) ? 0.12f : 1.25f;
-                    if (t > 0.72f) flicker = 0.08f;
-
-                    for (int i = 0; i < scareFlickerLights.Length; i++)
-                    {
-                        if (scareFlickerLights[i] != null)
-                        {
-                            scareFlickerLights[i].intensity = originalIntensities[i] * flicker;
-                        }
-                    }
-                    yield return null;
-                }
-
-                // Khôi phục ánh sáng dịu trở lại để bảng Win vẫn dễ nhìn
-                for (int i = 0; i < scareFlickerLights.Length; i++)
-                {
-                    if (scareFlickerLights[i] != null)
-                    {
-                        float settle = scareFlickerLights[i].type == LightType.Directional ? 0.85f : 0.45f;
-                        scareFlickerLights[i].intensity = originalIntensities[i] * settle;
-                    }
-                }
             }
+
+            if (horrorScareOverlay != null)
+            {
+                horrorScareOverlay.gameObject.SetActive(true);
+                horrorScareOverlay.color = new Color(0.02f, 0.0f, 0.01f, 0.96f);
+            }
+            if (horrorScareText != null)
+            {
+                horrorScareText.text = "";
+            }
+
+            RectTransform scareTextRect = horrorScareText != null ? horrorScareText.GetComponent<RectTransform>() : null;
+
+            // --- NHỊP 1: Cúp điện đột ngột + tiếng dập trầm + bẻ nghiêng camera + giật FOV ---
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayFakeWinScare();
+            ThirdPersonFreeCamera.RequestShake(Mathf.Max(0.65f, scareShakeDuration), Mathf.Max(0.28f, scareShakeMagnitude));
+            ThirdPersonFreeCamera.RequestMadnessVisuals(10.5f, -12f);
+            HandleDeathImpactStarted();
+
+            float total = Mathf.Max(1.6f, horrorSequenceDuration);
+            float beat1End = total * 0.28f;
+            float beat2End = total * 0.68f;
+            bool beat2AudioPlayed = false;
+            bool beat3AudioPlayed = false;
+
+            float elapsed = 0f;
+            while (elapsed < total && !_isResetting)
+            {
+                elapsed += Time.unscaledDeltaTime;
+
+                if (elapsed < beat1End)
+                {
+                    // Tối sầm & đèn tắt gần hết
+                    SetLightsScale(originalIntensities, 0.05f);
+                    if (horrorScareOverlay != null)
+                    {
+                        float pulse = Mathf.Sin(elapsed * 24f) > 0f ? 0.94f : 0.72f;
+                        horrorScareOverlay.color = new Color(0.04f, 0.0f, 0.02f, pulse);
+                    }
+                    if (horrorScareText != null)
+                    {
+                        horrorScareText.text = "...CÁNH CỬA ĐÓ KHÔNG DẪN RA NGOÀI...";
+                        horrorScareText.color = new Color(0.95f, 0.92f, 0.90f, 0.95f);
+                    }
+                }
+                else if (elapsed < beat2End)
+                {
+                    // --- NHỊP 2: Chớp đỏ-đen hỗn loạn + rung chữ glitch + tiếng rít méo ---
+                    if (!beat2AudioPlayed)
+                    {
+                        beat2AudioPlayed = true;
+                        if (AudioManager.Instance != null) AudioManager.Instance.PlayHorrorStinger();
+                        ThirdPersonFreeCamera.RequestShake(0.85f, 0.38f);
+                    }
+
+                    bool strobeRed = Mathf.Sin(elapsed * 34f) > 0.15f;
+                    SetLightsScale(originalIntensities, strobeRed ? 1.45f : 0.06f);
+
+                    float tilt = strobeRed ? -9.5f : 8.0f;
+                    ThirdPersonFreeCamera.RequestMadnessVisuals(tilt, strobeRed ? 10f : -10f);
+
+                    if (playerHealth != null)
+                    {
+                        playerHealth.SetMadnessPostEffects(strobeRed ? 35f : -30f, -35f, 35f, 0.22f);
+                    }
+
+                    if (horrorScareOverlay != null)
+                    {
+                        horrorScareOverlay.color = strobeRed
+                            ? new Color(0.52f, 0.02f, 0.04f, 0.68f)
+                            : new Color(0.02f, 0.0f, 0.02f, 0.92f);
+                    }
+
+                    if (horrorScareText != null)
+                    {
+                        horrorScareText.text = strobeRed ? "ĐỪNG QUAY LẠI!" : "BẠN VẪN CÒN TRONG LỚP HỌC...";
+                        horrorScareText.color = strobeRed
+                            ? new Color(1.0f, 0.22f, 0.18f, 1f)
+                            : new Color(0.96f, 0.92f, 0.85f, 0.95f);
+                    }
+                }
+                else
+                {
+                    // --- NHỊP 3: Khóa câu chữ NGÀY 2 + lặng rợn ---
+                    if (!beat3AudioPlayed)
+                    {
+                        beat3AudioPlayed = true;
+                        if (AudioManager.Instance != null) AudioManager.Instance.PlayFakeWinScare();
+                        ThirdPersonFreeCamera.RequestShake(0.45f, 0.22f);
+                    }
+
+                    SetLightsScale(originalIntensities, 0.28f);
+                    ThirdPersonFreeCamera.RequestMadnessVisuals(-5.5f, 5f);
+
+                    if (horrorScareOverlay != null)
+                    {
+                        horrorScareOverlay.color = new Color(0.08f, 0.01f, 0.04f, 0.86f);
+                    }
+                    if (horrorScareText != null)
+                    {
+                        horrorScareText.text = "NGÀY 2 — TÂM TRÍ RẠN NỨT";
+                        horrorScareText.color = new Color(1.0f, 0.78f, 0.24f, 1f);
+                    }
+                }
+
+                if (scareTextRect != null)
+                {
+                    scareTextRect.anchoredPosition = new Vector2(
+                        Random.Range(-14f, 14f),
+                        Random.Range(-9f, 9f));
+                }
+
+                yield return null;
+            }
+
+            if (scareTextRect != null) scareTextRect.anchoredPosition = Vector2.zero;
+            if (horrorScareOverlay != null) horrorScareOverlay.gameObject.SetActive(false);
+
+            // Trả góc nghiêng nhẹ u ám & đèn dịu rồi mở bảng mời vào Ngày 2
+            SetLightsScale(originalIntensities, 0.45f);
+            ThirdPersonFreeCamera.RequestMadnessVisuals(-2.5f, 0f);
 
             if (_isResetting)
             {
@@ -411,14 +605,25 @@ namespace Se7en.UI
                 yield break;
             }
 
-            // Bảng Win đổi chữ twist (vẫn giữ nguyên thời gian thắng Ngày 1) và hiện nút to "Vào Ngày 2 →" cạnh Reset.
+            if (statusPanel != null) statusPanel.SetActive(true);
             if (statusTitleText != null)
             {
-                statusTitleText.text = "…Hoặc chưa? Có gì đó ở Phòng 2…\nThời gian Ngày 1: " + FormatRunTime(_elapsedRunSeconds);
+                statusTitleText.text = "NGÀY 2 — MỌI THỨ ĐÃ HỖN LOẠN\nĐừng tin vào mắt mình... (Ngày 1: " + FormatRunTime(_elapsedRunSeconds) + ")";
             }
-
-            ConfigureStatusButtons(showDay2Button: true, day2Label: "Vào Ngày 2 →", resetLabel: "Chơi lại (Reset)");
+            ConfigureStatusButtons(showDay2Button: true, day2Label: "Bước vào Ngày 2 →", resetLabel: "Về Ngày 1 (Reset)");
             _fakeWinRoutine = null;
+        }
+
+        private void SetLightsScale(float[] originalIntensities, float scale)
+        {
+            if (scareFlickerLights == null || originalIntensities == null) return;
+            for (int i = 0; i < scareFlickerLights.Length && i < originalIntensities.Length; i++)
+            {
+                if (scareFlickerLights[i] != null)
+                {
+                    scareFlickerLights[i].intensity = originalIntensities[i] * scale;
+                }
+            }
         }
 
         private void ConfigureStatusButtons(bool showDay2Button, string day2Label, string resetLabel)
@@ -451,14 +656,8 @@ namespace Se7en.UI
 
         private void HandleResetClicked()
         {
-            // Mọi nút Reset luôn đưa về Ngày 1 bình thường đúng đề PDF.
-            GameModeController.RequestNormalModeForNextLoad();
-            ReloadCurrentScene();
-        }
-
-        private void HandleDay2Clicked()
-        {
-            GameModeController.RequestHardModeForNextLoad();
+            // Mọi nút Reset luôn đưa thẳng về Ngày 1 bình thường đúng đề PDF (không bắt qua Main Menu).
+            GameModeController.RequestNormalModeForNextLoad(showMainMenu: false);
             ReloadCurrentScene();
         }
 

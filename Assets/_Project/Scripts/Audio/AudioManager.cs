@@ -78,6 +78,32 @@ namespace Se7en.Audio
             PlayClip(interactClickClip != null ? interactClickClip : promptPopClip, 0.34f, 1.38f);
         }
 
+        /// <summary>Âm thanh rung rạn nứt khi bậc sập chuẩn bị rơi.</summary>
+        public void PlayCrumbleShake()
+        {
+            PlayClip(platformSlideClip != null ? platformSlideClip : interactClickClip, 0.60f, 1.32f);
+        }
+
+        /// <summary>Âm thanh sập đổ khi bậc rơi mất.</summary>
+        public void PlayCrumbleBreak()
+        {
+            PlayClip(doorOpenClip != null ? doorOpenClip : deathClip, 0.72f, 0.72f);
+        }
+
+        /// <summary>Tiếng rít/rợn cao độ méo trong cao trào hù sang Ngày 2.</summary>
+        public void PlayHorrorStinger()
+        {
+            PlayClip(deathClip, 0.95f, 0.42f);
+            PlayClip(platformSlideClip, 0.65f, 0.42f);
+        }
+
+        /// <summary>Âm thanh méo mó thoáng qua ngẫu nhiên trong không khí hỗn mang Ngày 2.</summary>
+        public void PlayMadnessWhisper()
+        {
+            AudioClip clip = Random.value > 0.5f ? doorOpenClip : platformSlideClip;
+            PlayClip(clip, 0.24f, Random.Range(0.42f, 0.64f));
+        }
+
         private void PlayClip(AudioClip clip, float volumeScale, float pitch)
         {
             if (clip == null || _sfxSource == null)

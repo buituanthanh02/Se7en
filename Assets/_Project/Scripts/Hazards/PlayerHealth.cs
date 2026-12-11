@@ -50,6 +50,10 @@ namespace Se7en.Hazards
         private ColorGrading _runtimeColorGrading;
         private float _baseVignetteIntensity = 0.24f;
         private float _baseSaturation;
+        private float _baseContrast;
+        private float _baseHueShift;
+        private float _madnessExtraVignette;
+        private float _proximityExtraVignette;
 
         public event Action OnDeathImpactStarted;
         public event Action OnDied;
@@ -104,6 +108,8 @@ namespace Se7en.Hazards
             if (_runtimeProfile.TryGetSettings(out _runtimeColorGrading))
             {
                 _baseSaturation = _runtimeColorGrading.saturation.value;
+                _baseContrast = _runtimeColorGrading.contrast.value;
+                _baseHueShift = _runtimeColorGrading.hueShift.value;
             }
         }
 
@@ -195,13 +201,38 @@ namespace Se7en.Hazards
         /// </summary>
         public void SetProximityVignetteBoost(float extraIntensity)
         {
+            _proximityExtraVignette = Mathf.Max(0f, extraIntensity);
             if (_isDead || _hasWon || _runtimeVignette == null)
             {
                 return;
             }
 
-            float target = Mathf.Clamp01(_baseVignetteIntensity + Mathf.Max(0f, extraIntensity));
+            float target = Mathf.Clamp01(_baseVignetteIntensity + _madnessExtraVignette + _proximityExtraVignette);
             _runtimeVignette.intensity.Override(target);
+        }
+
+        /// <summary>
+        /// Áp hiệu ứng méo màu tâm lý (Hue shift / Contrast / Saturation / Vignette) trên bản clone runtime cho Ngày 2 & cảnh hù.
+        /// </summary>
+        public void SetMadnessPostEffects(float hueShiftDelta, float saturationDelta, float contrastDelta, float extraVignette)
+        {
+            _madnessExtraVignette = Mathf.Max(0f, extraVignette);
+            if (_isDead)
+            {
+                return;
+            }
+
+            if (_runtimeVignette != null)
+            {
+                _runtimeVignette.intensity.Override(Mathf.Clamp01(_baseVignetteIntensity + _madnessExtraVignette + _proximityExtraVignette));
+            }
+
+            if (_runtimeColorGrading != null)
+            {
+                _runtimeColorGrading.hueShift.Override(Mathf.Clamp(_baseHueShift + hueShiftDelta, -180f, 180f));
+                _runtimeColorGrading.saturation.Override(Mathf.Clamp(_baseSaturation + saturationDelta, -100f, 100f));
+                _runtimeColorGrading.contrast.Override(Mathf.Clamp(_baseContrast + contrastDelta, -100f, 100f));
+            }
         }
 
         public void Win()

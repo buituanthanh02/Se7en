@@ -42,6 +42,12 @@ namespace Se7en.CameraSystem
         private float _shakeDuration;
         private float _shakeMagnitude;
 
+        private Camera _camera;
+        private float _baseFov = 60f;
+        private float _madnessRollDegrees;
+        private float _madnessFovOffset;
+        private bool _inMainMenu;
+
         public float SensitivityMultiplier => _sensitivityMultiplier;
         public bool RequireHoldLeftMouse => requireHoldLeftMouse;
 
@@ -65,6 +71,14 @@ namespace Se7en.CameraSystem
 
         private void Start()
         {
+            _camera = GetComponent<Camera>();
+            if (_camera != null)
+            {
+                _baseFov = _camera.fieldOfView;
+                // Giảm nearClipPlane xuống 0.06f để tránh mép trước camera đâm xuyên tường mỏng 1 mặt của FBX.
+                _camera.nearClipPlane = 0.06f;
+            }
+
             if (config != null)
             {
                 _pitch = Mathf.Clamp(config.initialPitch, config.minPitch, config.maxPitch);
@@ -94,6 +108,16 @@ namespace Se7en.CameraSystem
                 return;
             }
 
+            if (_inMainMenu)
+            {
+                // Ở Main Menu: tự xoay nhẹ điện ảnh quanh lớp học, không nhận chuột xoay cam.
+                _yaw += Time.unscaledDeltaTime * 8.5f;
+                _pitch = 16f;
+                ApplyCursorState();
+                UpdateCameraTransform(immediate: false);
+                return;
+            }
+
             if (Time.timeScale > 0.001f && !_uiCursorRequested && Input.GetKeyDown(modeToggleKey))
             {
                 SetRequireHoldLeftMouse(!requireHoldLeftMouse);
@@ -112,7 +136,7 @@ namespace Se7en.CameraSystem
         private void ApplyCursorState()
         {
             bool holdingAlt = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
-            bool shouldShowCursor = requireHoldLeftMouse || _uiCursorRequested || Time.timeScale <= 0.001f || holdingAlt;
+            bool shouldShowCursor = _inMainMenu || requireHoldLeftMouse || _uiCursorRequested || Time.timeScale <= 0.001f || holdingAlt;
 
             if (shouldShowCursor)
             {
@@ -182,13 +206,23 @@ namespace Se7en.CameraSystem
                 ? desiredDist
                 : Mathf.Lerp(_currentDistance, desiredDist, Time.unscaledDeltaTime * config.distanceTransitionSpeed);
 
-            Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
-            Vector3 desiredDirection = rotation * Vector3.back;
+            Quaternion baseRotation = Quaternion.Euler(_pitch, _yaw, 0f);
+            Vector3 desiredDirection = baseRotation * Vector3.back;
             float actualDistance = ResolveWallCollision(_currentTargetPos, desiredDirection, _currentDistance);
 
             Vector3 shakeOffset = ComputeShakeOffset();
             transform.position = _currentTargetPos + desiredDirection * actualDistance + shakeOffset;
-            transform.rotation = rotation;
+            // Áp góc nghiêng Dutch-angle (Roll) cho hiệu ứng hù & chế độ hỗn mang Ngày 2
+            transform.rotation = Quaternion.Euler(_pitch, _yaw, _madnessRollDegrees);
+
+            if (_camera != null)
+            {
+                float desiredFov = Mathf.Clamp(_baseFov + _madnessFovOffset, 42f, 78f);
+                if (!Mathf.Approximately(_camera.fieldOfView, desiredFov))
+                {
+                    _camera.fieldOfView = desiredFov;
+                }
+            }
         }
 
         private Vector3 ComputeShakeOffset()
@@ -202,19 +236,58 @@ namespace Se7en.CameraSystem
 
         private float ResolveWallCollision(Vector3 pivot, Vector3 direction, float maxDist)
         {
+            float closest = maxDist;
+            float safeRadius = Mathf.Max(0.28f, config.collisionRadius);
+            float safeOffset = Mathf.Max(0.24f, config.collisionOffset);
+
+            // Kiểm tra đồng thời SphereCast và Raycast để không lọt khe tường 1 mặt của FBX
             if (Physics.SphereCast(
                     pivot,
-                    config.collisionRadius,
+                    safeRadius,
                     direction,
-                    out RaycastHit hit,
+                    out RaycastHit sphereHit,
                     maxDist,
                     config.collisionMask,
                     QueryTriggerInteraction.Ignore))
             {
-                return Mathf.Clamp(hit.distance - config.collisionOffset, config.minDistance, maxDist);
+                closest = Mathf.Min(closest, sphereHit.distance - safeOffset);
             }
 
-            return maxDist;
+            if (Physics.Raycast(
+                    pivot,
+                    direction,
+                    out RaycastHit rayHit,
+                    maxDist,
+                    config.collisionMask,
+                    QueryTriggerInteraction.Ignore))
+            {
+                closest = Mathf.Min(closest, rayHit.distance - safeOffset);
+            }
+
+            // Không ép lên minDistance (0.8m) khi tường sát hơn 0.8m — tránh đẩy camera xuyên qua lưng tường!
+            return Mathf.Clamp(closest, 0.16f, maxDist);
+        }
+
+        public void SetMenuOrbitMode(bool inMenu)
+        {
+            _inMainMenu = inMenu;
+            if (!inMenu && target != null)
+            {
+                _yaw = target.eulerAngles.y;
+                _pitch = config != null ? Mathf.Clamp(config.initialPitch, config.minPitch, config.maxPitch) : 20f;
+            }
+            ApplyCursorState();
+        }
+
+        public void SetMadnessVisuals(float rollDegrees, float fovOffset)
+        {
+            _madnessRollDegrees = rollDegrees;
+            _madnessFovOffset = fovOffset;
+        }
+
+        public static void RequestMadnessVisuals(float rollDegrees, float fovOffset)
+        {
+            if (ActiveInstance != null) ActiveInstance.SetMadnessVisuals(rollDegrees, fovOffset);
         }
 
         public void SetUiCursorMode(bool showCursor)

@@ -203,8 +203,6 @@ namespace Se7en.EditorTools
             hudSo.FindProperty("statusDay2ButtonLabel").objectReferenceValue = day2Label;
             hudSo.FindProperty("statusResetButtonLabel").objectReferenceValue = resetBtnLabel;
             hudSo.FindProperty("objectiveAccentBar").objectReferenceValue = accentImg;
-            hudSo.FindProperty("fakeWinScareDelay").floatValue = 1.5f;
-            hudSo.FindProperty("scareFlickerDuration").floatValue = 0.65f;
             hudSo.FindProperty("scareShakeDuration").floatValue = 0.65f;
             hudSo.FindProperty("scareShakeMagnitude").floatValue = 0.26f;
 

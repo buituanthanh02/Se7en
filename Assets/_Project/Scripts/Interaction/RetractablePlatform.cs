@@ -35,6 +35,7 @@ namespace Se7en.Interaction
         private float _timer;
 
         public bool IsExtended => _isExtended;
+        public bool IsFullySettled => _isExtended && !_isMoving;
 
         private void Awake()
         {

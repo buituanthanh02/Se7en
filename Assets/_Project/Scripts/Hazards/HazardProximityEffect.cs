@@ -72,6 +72,20 @@ namespace Se7en.Hazards
                 }
             }
 
+            var rotors = RotatingHazard.ActiveRotors;
+            for (int i = 0; i < rotors.Count; i++)
+            {
+                RotatingHazard r = rotors[i];
+                if (r == null || !r.isActiveAndEnabled) continue;
+
+                float dSq = (r.CurrentWorldPosition - pos).sqrMagnitude;
+                if (dSq < minDistSq)
+                {
+                    minDistSq = dSq;
+                    foundClose = true;
+                }
+            }
+
             float targetBoost = 0f;
             if (foundClose)
             {

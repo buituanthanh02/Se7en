@@ -437,7 +437,7 @@ namespace Se7en.UI
                 {
                     statusTitleText.text = "CHIẾN THẮNG NGÀY 2!\nBạn đã thoát khỏi trường học trong đêm!\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
                 }
-                ConfigureStatusButtons(showDay2Button: true, day2Label: "Chơi lại Ngày 2", resetLabel: "Về Ngày 1 (Reset)");
+                ConfigureStatusButtons(showDay2Button: true, day2Label: "Mơ tiếp giấc này", resetLabel: "Ngủ lại từ đầu");
                 return;
             }
 

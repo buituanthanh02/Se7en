@@ -25,6 +25,7 @@ namespace Se7en.Audio
 
         private AudioSource _sfxSource;
         private float _masterVolume = 0.85f;
+        private float _runtimeVolumeMultiplier = 1f;
 
         public float MasterVolume => _masterVolume;
 
@@ -50,8 +51,23 @@ namespace Se7en.Audio
         public void SetMasterVolume(float volume)
         {
             _masterVolume = Mathf.Clamp01(volume);
-            AudioListener.volume = _masterVolume;
+            AudioListener.volume = _masterVolume * _runtimeVolumeMultiplier;
             PlayerPrefs.SetFloat(VolumePrefKey, _masterVolume);
+        }
+
+        /// <summary>
+        /// Điều chỉnh hệ số âm lượng tạm thời cho DreamDissolveZone / AwakeningSequence mà không ghi đè PlayerPrefs.
+        /// </summary>
+        public void SetRuntimeVolumeMultiplier(float multiplier)
+        {
+            _runtimeVolumeMultiplier = Mathf.Clamp01(multiplier);
+            AudioListener.volume = _masterVolume * _runtimeVolumeMultiplier;
+        }
+
+        /// <summary>Tiếng chuông trường thức giấc (tái dùng winClip ở pitch 1.2, không thêm asset mới).</summary>
+        public void PlayWakeBell()
+        {
+            PlayClip(winClip, 0.95f, 1.20f);
         }
 
         public void PlayPromptPop() => PlayClip(promptPopClip, 0.45f, Random.Range(0.97f, 1.05f));

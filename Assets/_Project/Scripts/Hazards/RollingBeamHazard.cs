@@ -1,13 +1,15 @@
 using Se7en.Gameplay;
+using Se7en.Player;
 using UnityEngine;
 
 namespace Se7en.Hazards
 {
     /// <summary>
     /// Thanh dầm/trụ xoay quanh trục dọc đi qua tâm hình học thật của mesh (hỗ trợ cả mesh FBX có pivot ở (0,0,0)).
-    /// Khi Char9 đứng trên thanh, truyền thêm lực trượt ngang theo chiều lăn + độ lệch mép vào CharacterController
-    /// để người chơi dễ bị trượt ra ngoài rơi xuống vực nếu không giữ thăng bằng hoặc nhảy kịp.
+    /// Chạy trước PlayerMovement để gửi lực trượt ngang + trạng thái bám sàn vào cùng 1 lệnh Move,
+    /// giúp người chơi trượt thật mà vẫn nhảy (Space) nhạy không bị mất isGrounded.
     /// </summary>
+    [DefaultExecutionOrder(-20)]
     public class RollingBeamHazard : MonoBehaviour
     {
         [Header("Thông số xoay quanh tâm thật")]
@@ -40,6 +42,7 @@ namespace Se7en.Hazards
         private Collider _collider;
         private Renderer _renderer;
         private CharacterController _playerCc;
+        private PlayerMovement _playerMovement;
 
         public Vector3 WorldPivot => _worldPivot;
 
@@ -62,6 +65,7 @@ namespace Se7en.Hazards
             if (health != null)
             {
                 _playerCc = health.GetComponent<CharacterController>();
+                _playerMovement = health.GetComponent<PlayerMovement>();
             }
         }
 
@@ -116,7 +120,14 @@ namespace Se7en.Hazards
             float extraEdgeSlide = edgeSlipBonus * modeMultiplier * edgeRatio;
 
             Vector3 slideVel = rollDir * baseSlide + _tangentDir * extraEdgeSlide;
-            _playerCc.Move(slideVel * Time.deltaTime);
+            if (_playerMovement != null)
+            {
+                _playerMovement.AddExternalPlatformMotion(slideVel * Time.deltaTime, groundedSupport: true, platformUpSpeed: 0f);
+            }
+            else
+            {
+                _playerCc.Move(slideVel * Time.deltaTime);
+            }
         }
     }
 }

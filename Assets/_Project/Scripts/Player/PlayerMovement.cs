@@ -27,11 +27,33 @@ namespace Se7en.Player
         private float _coyoteTimer;
         private float _footstepTimer;
         private bool _canControl = true;
+        private bool _isGroundedThisFrame;
+        private Vector3 _externalPlatformDisplacement;
+        private bool _externalGroundedSupport;
+        private float _externalPlatformUpSpeed;
+        private bool _justJumpedThisFrame;
 
         /// <summary>Sự kiện bắn ra mỗi khi nhân vật thực hiện bước nhảy thành công.</summary>
         public event Action OnJumped;
 
-        public bool IsGrounded => _controller != null && _controller.isGrounded;
+        public bool IsGrounded => _isGroundedThisFrame || (_controller != null && _controller.isGrounded);
+
+        /// <summary>
+        /// Cho phép các khối di chuyển (BobbingColumnBlock, RollingBeamHazard) gửi độ dời và trạng thái bám sàn
+        /// vào cùng 1 lệnh CharacterController.Move duy nhất mỗi frame, tránh mất isGrounded khi khối đi lên.
+        /// </summary>
+        public void AddExternalPlatformMotion(Vector3 displacement, bool groundedSupport, float platformUpSpeed = 0f)
+        {
+            _externalPlatformDisplacement += displacement;
+            if (groundedSupport)
+            {
+                _externalGroundedSupport = true;
+                if (platformUpSpeed > _externalPlatformUpSpeed)
+                {
+                    _externalPlatformUpSpeed = platformUpSpeed;
+                }
+            }
+        }
 
         public float NormalizedSpeed
         {
@@ -77,22 +99,54 @@ namespace Se7en.Player
         {
             if (config == null || Time.timeScale <= 0.001f)
             {
+                ResetExternalPlatformMotion();
                 return;
             }
 
+            _justJumpedThisFrame = false;
             UpdateGroundedState();
             UpdateHorizontalMovement();
             UpdateJumpAndGravity();
             UpdateFootstepSfx();
 
-            Vector3 finalVelocity = _horizontalVelocity;
-            finalVelocity.y = _verticalVelocity;
-            _controller.Move(finalVelocity * Time.deltaTime);
+            Vector3 frameMove = _horizontalVelocity * Time.deltaTime;
+            frameMove.x += _externalPlatformDisplacement.x;
+            frameMove.z += _externalPlatformDisplacement.z;
+
+            if (_justJumpedThisFrame)
+            {
+                // Khi vừa nhảy từ khối đang đi lên, nâng qua mặt khối trước để không bao giờ bị kẹt chân.
+                frameMove.y = _verticalVelocity * Time.deltaTime + Mathf.Max(0f, _externalPlatformDisplacement.y);
+            }
+            else if (_externalGroundedSupport && _verticalVelocity <= 0f)
+            {
+                // Bám mượt theo khối đi lên hoặc đi xuống mà không để groundedStickVelocity kéo chìm vào khối đang đi lên.
+                frameMove.y = _externalPlatformDisplacement.y >= 0f
+                    ? _externalPlatformDisplacement.y + 0.004f
+                    : _externalPlatformDisplacement.y + config.groundedStickVelocity * Time.deltaTime;
+            }
+            else
+            {
+                frameMove.y = _verticalVelocity * Time.deltaTime + _externalPlatformDisplacement.y;
+            }
+
+            _controller.Move(frameMove);
+            ResetExternalPlatformMotion();
+        }
+
+        private void ResetExternalPlatformMotion()
+        {
+            _externalPlatformDisplacement = Vector3.zero;
+            _externalGroundedSupport = false;
+            _externalPlatformUpSpeed = 0f;
         }
 
         private void UpdateGroundedState()
         {
-            if (_controller.isGrounded)
+            // Hỗ trợ ground check từ khối di động khi nhân vật không đang bay lên do vừa nhảy
+            _isGroundedThisFrame = _controller.isGrounded || (_externalGroundedSupport && _verticalVelocity <= 0.5f);
+
+            if (_isGroundedThisFrame)
             {
                 _coyoteTimer = config.coyoteTime;
                 if (_verticalVelocity < 0f)
@@ -130,7 +184,7 @@ namespace Se7en.Player
             }
 
             Vector3 targetVelocity = desiredDir * config.moveSpeed;
-            if (_controller.isGrounded)
+            if (_isGroundedThisFrame)
             {
                 _horizontalVelocity = targetVelocity;
             }
@@ -154,8 +208,11 @@ namespace Se7en.Player
         {
             if (_canControl && _coyoteTimer > 0f && Input.GetKeyDown(KeyCode.Space))
             {
-                _verticalVelocity = Mathf.Sqrt(-2f * config.gravity * config.jumpHeight);
+                float baseJump = Mathf.Sqrt(-2f * config.gravity * config.jumpHeight);
+                _verticalVelocity = baseJump + Mathf.Max(0f, _externalPlatformUpSpeed);
                 _coyoteTimer = 0f;
+                _isGroundedThisFrame = false;
+                _justJumpedThisFrame = true;
                 if (AudioManager.Instance != null)
                 {
                     AudioManager.Instance.PlayJump();
@@ -169,7 +226,7 @@ namespace Se7en.Player
 
         private void UpdateFootstepSfx()
         {
-            if (_controller.isGrounded && _horizontalVelocity.sqrMagnitude > 0.5f)
+            if (_isGroundedThisFrame && _horizontalVelocity.sqrMagnitude > 0.5f)
             {
                 _footstepTimer -= Time.deltaTime;
                 if (_footstepTimer <= 0f)

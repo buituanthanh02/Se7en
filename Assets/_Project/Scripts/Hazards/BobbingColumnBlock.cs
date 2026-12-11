@@ -1,13 +1,15 @@
 using Se7en.Gameplay;
+using Se7en.Player;
 using UnityEngine;
 
 namespace Se7en.Hazards
 {
     /// <summary>
     /// Làm một khối/cột nhấp nhô lên xuống theo trục Y (và có thể xoay quanh tâm thật ở Ngày 2 cho cột trang trí).
-    /// Hỗ trợ kéo theo CharacterController khi nhân vật đứng trên đỉnh khối để không bị giật/hụt chân,
-    /// đồng thời xử lý đúng các mesh FBX có pivot nằm ở (0,0,0) thông qua Renderer.bounds.center.
+    /// Chạy trước PlayerMovement để gửi độ dời Y và trạng thái bám sàn vào cùng 1 lệnh CharacterController.Move,
+    /// đảm bảo nhân vật luôn nhảy (Space) nhạy 100% kể cả khi khối đang đi lên nhanh.
     /// </summary>
+    [DefaultExecutionOrder(-20)]
     public class BobbingColumnBlock : MonoBehaviour
     {
         [Header("Chế độ kích hoạt")]
@@ -50,6 +52,7 @@ namespace Se7en.Hazards
         private Collider _collider;
         private Renderer _renderer;
         private CharacterController _playerCc;
+        private PlayerMovement _playerMovement;
         private float _elapsed;
         private float _lastOffsetY;
         private bool _isActiveMode;
@@ -80,6 +83,7 @@ namespace Se7en.Hazards
                 if (health != null)
                 {
                     _playerCc = health.GetComponent<CharacterController>();
+                    _playerMovement = health.GetComponent<PlayerMovement>();
                 }
             }
 
@@ -110,9 +114,17 @@ namespace Se7en.Hazards
 
             transform.position += Vector3.up * deltaY;
 
-            if (playerWasOnTop && _playerCc != null && _playerCc.enabled && Mathf.Abs(deltaY) > 0.00001f)
+            if (playerWasOnTop && _playerCc != null && _playerCc.enabled)
             {
-                _playerCc.Move(new Vector3(0f, deltaY, 0f));
+                if (_playerMovement != null)
+                {
+                    float upSpeed = Time.deltaTime > 0.0001f ? (deltaY / Time.deltaTime) : 0f;
+                    _playerMovement.AddExternalPlatformMotion(new Vector3(0f, deltaY, 0f), groundedSupport: true, platformUpSpeed: upSpeed);
+                }
+                else if (Mathf.Abs(deltaY) > 0.00001f)
+                {
+                    _playerCc.Move(new Vector3(0f, deltaY, 0f));
+                }
             }
 
             if (isHard && hauntedSpinInHardMode)
@@ -151,7 +163,7 @@ namespace Se7en.Hazards
             }
 
             float footDeltaY = p.y - b.max.y;
-            return footDeltaY >= -0.25f && footDeltaY <= 0.45f;
+            return footDeltaY >= -0.38f && footDeltaY <= 0.48f;
         }
     }
 }

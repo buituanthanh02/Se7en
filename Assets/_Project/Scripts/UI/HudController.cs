@@ -43,6 +43,9 @@ namespace Se7en.UI
         [Tooltip("Thanh nhấn màu bên trái Objective Tracker (đổi sang màu vàng khi vào Ngày 2).")]
         [SerializeField] private Image objectiveAccentBar;
 
+        [Tooltip("Icon chữ ký bóng ma nhỏ hiện trong Objective Tracker khi sang Ngày 2.")]
+        [SerializeField] private Image objectiveGhostIcon;
+
         [Tooltip("Thời lượng rung camera khi chạy hiệu ứng hù (giây).")]
         [Min(0.1f)]
         [SerializeField] private float scareShakeDuration = 0.65f;
@@ -432,7 +435,7 @@ namespace Se7en.UI
                 _awaitingHorrorTrigger = false;
                 if (statusTitleText != null)
                 {
-                    statusTitleText.text = "CHIẾN THẮNG NGÀY 2!\nBạn đã thoát khỏi cơn hỗn loạn!\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
+                    statusTitleText.text = "CHIẾN THẮNG NGÀY 2!\nBạn đã thoát khỏi trường học trong đêm!\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
                 }
                 ConfigureStatusButtons(showDay2Button: true, day2Label: "Chơi lại Ngày 2", resetLabel: "Về Ngày 1 (Reset)");
                 return;
@@ -788,6 +791,10 @@ namespace Se7en.UI
             if (objectiveAccentBar != null && isHard)
             {
                 objectiveAccentBar.color = hardModeObjectiveColor;
+            }
+            if (objectiveGhostIcon != null)
+            {
+                objectiveGhostIcon.gameObject.SetActive(isHard);
             }
 
             switch (stage)

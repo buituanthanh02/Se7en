@@ -98,12 +98,12 @@ namespace Se7en.UI
             if (requireHoldLeftMouse)
             {
                 keycapLabel.text = "Click";
-                keycapLabel.fontSize = 18;
+                keycapLabel.fontSize = 19;
             }
             else
             {
                 keycapLabel.text = "F";
-                keycapLabel.fontSize = 30;
+                keycapLabel.fontSize = 32;
             }
         }
 

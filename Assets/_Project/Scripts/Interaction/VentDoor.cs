@@ -33,8 +33,22 @@ namespace Se7en.Interaction
         [Tooltip("Biên độ rung màn hình khi mở cửa.")]
         [SerializeField] private float shakeMagnitude = 0.16f;
 
+        [Header("Đèn LED trạng thái (Đỏ = đóng, Xanh lá = mở)")]
+        [Tooltip("Renderer của bóng đèn LED gắn cạnh khung cửa (tùy chọn).")]
+        [SerializeField] private Renderer ledIndicatorRenderer;
+
+        [Tooltip("Màu LED khi cửa đang đóng (Đỏ nguy hiểm #FF3B30).")]
+        [SerializeField] private Color closedLedColor = new Color(1.0f, 0.23f, 0.19f, 1f);
+
+        [Tooltip("Màu LED khi cửa đã mở (Xanh lá #2EE67B).")]
+        [SerializeField] private Color openedLedColor = new Color(0.18f, 0.90f, 0.48f, 1f);
+
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+        private static readonly int BaseColorId = Shader.PropertyToID("_Color");
+
         private Vector3 _closedWorldPos;
         private Vector3 _openWorldPos;
+        private MaterialPropertyBlock _ledMpb;
         private bool _isOpen;
         private bool _isMoving;
         private float _moveTimer;
@@ -60,6 +74,8 @@ namespace Se7en.Interaction
             {
                 blockingCollider = GetComponent<Collider>();
             }
+
+            SetLedColor(closedLedColor);
         }
 
         public void Interact(GameObject interactor)
@@ -72,6 +88,8 @@ namespace Se7en.Interaction
             _isOpen = true;
             _isMoving = true;
             _moveTimer = 0f;
+
+            SetLedColor(openedLedColor);
 
             if (blockingCollider != null)
             {
@@ -110,6 +128,24 @@ namespace Se7en.Interaction
             {
                 _isMoving = false;
             }
+        }
+
+        private void SetLedColor(Color color)
+        {
+            if (ledIndicatorRenderer == null)
+            {
+                return;
+            }
+
+            if (_ledMpb == null)
+            {
+                _ledMpb = new MaterialPropertyBlock();
+            }
+
+            ledIndicatorRenderer.GetPropertyBlock(_ledMpb);
+            _ledMpb.SetColor(BaseColorId, color);
+            _ledMpb.SetColor(EmissionColorId, color * 2.2f);
+            ledIndicatorRenderer.SetPropertyBlock(_ledMpb);
         }
     }
 }

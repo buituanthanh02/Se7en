@@ -1,6 +1,7 @@
 # PROJECT.md — Bài Test Unity (Se7en Game Studio)
 
-> **Nguồn sự thật duy nhất của dự án.** Mọi chat mới đọc file này đầu tiên (trước khi sửa bất kỳ file nào).
+> **Nguồn sự thật duy nhất của dự án.** Mọi chat mới (cả **Claude** và **Antigravity**) đọc file này đầu tiên trước khi sửa bất kỳ file nào.
+> **Quy chế phối hợp `[CHỐT 2026-12-11]`:** **Claude** (`CLAUDE.md`) làm Lead lập kế hoạch, định hướng visual/feeling, mở phiếu `docs/handoff/NNN-*.md` giao vấn đề và review gác cổng; **Antigravity** (`.agents/skills/se7en-unity-workflow/SKILL.md`) trực tiếp thực thi code/scene/prefab/VFX/SFX/UI qua **Unity MCP** và commit trên nhánh việc. Luật chung nằm ở `AGENTS.md`.
 > Thay đổi nào làm một câu trong file này sai thì phải cập nhật **cùng đợt thay đổi**.
 > Nhãn: `[CHỐT]` đã xác nhận từ đề bài hoặc người làm · `[FILE]` đã kiểm trực tiếp từ repo · `[ĐỀ XUẤT]` · `[CẦN CHỐT]` · `[CHƯA KIỂM CHỨNG]`.
 
@@ -34,6 +35,7 @@
 - **Product Name hiện tại:** `unitybasetest` (`ProjectSettings/ProjectSettings.asset`)
 - **Packages chính (`Packages/manifest.json`):**
   - `com.coplaydev.unity-mcp` (Git URL `#main`) — **Unity MCP** đã kết nối HTTP cục bộ tại `http://127.0.0.1:8080/mcp` `[CHỐT]`
+  - `com.unity.postprocessing` `3.4.0` — Bloom + ACES Color Grading + Vignette cho Built-in RP `[CHỐT 2026-12-11]`
   - `com.unity.textmeshpro` `3.0.7`
   - `com.unity.ugui` `1.0.0`
   - `com.unity.timeline` `1.7.7`
@@ -142,4 +144,4 @@ Assets/
 |---|---|---|---|---|---|
 | 000 | Setup Unity MCP, `PROJECT.md`, skill & kéo 6 asset thật (LFS) | `main` | Xong | V2 | Nền móng sạch, Console 0 lỗi |
 | 001 | Toàn bộ phần cơ bản (Map 2 phòng, `Char9` + 5 Anim, Camera 360°/Hold, World-Space `[F]`, 4 Cửa, Nút + 3 Platform, Bẫy/Vực, Reset, 9 SFX, 4 VFX, Pause HUD) | `001-core-gameplay-complete` | Xong | V2 | Chốt mốc cơ bản trước khi đánh bóng visual |
-| 002 | Nâng cấp Visual, Ánh sáng, Post-Processing, Môi trường & Game Feel | `002-visual-polish` | Plan | V2+V3 | Tập trung tạo điểm nhấn vượt trội bài test (hạn ngày mai 2026-12-12) |
+| 002 | Nâng cấp Visual, Ánh sáng, Post-Processing, Môi trường & Game Feel | `002-visual-polish` | Xong | V2+V3 | Claude `APPROVE`; đã sửa alpha biển FINISH `1.0`, Console 0 lỗi, đã commit mốc xanh `[002]` trên `002-visual-polish` |

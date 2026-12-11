@@ -23,6 +23,9 @@ namespace Se7en.Interaction
         [Tooltip("Prefab hiệu ứng bụi rơi khi platform trượt ra khỏi tường.")]
         [SerializeField] private GameObject dustFallVfxPrefab;
 
+        [Tooltip("Viền phát sáng Cyan hiện lên khi platform trượt ra (tùy chọn).")]
+        [SerializeField] private GameObject cyanGlowTrim;
+
         private Vector3 _extendedWorldPos;
         private Vector3 _retractedWorldPos;
         private Collider _platformCollider;
@@ -44,6 +47,11 @@ namespace Se7en.Interaction
             {
                 _platformCollider.enabled = false;
             }
+
+            if (cyanGlowTrim != null)
+            {
+                cyanGlowTrim.SetActive(false);
+            }
         }
 
         public void Extend()
@@ -61,6 +69,11 @@ namespace Se7en.Interaction
             if (_platformCollider != null)
             {
                 _platformCollider.enabled = true;
+            }
+
+            if (cyanGlowTrim != null)
+            {
+                cyanGlowTrim.SetActive(true);
             }
         }
 

@@ -1,11 +1,12 @@
 using Se7en.CameraSystem;
+using Se7en.Visuals;
 using UnityEngine;
 
 namespace Se7en.Interaction
 {
     /// <summary>
     /// Nút bấm ở phòng 2. Khi Char9 đứng sát và bấm UI icon tương tác, nút thụt vào,
-    /// phát tia sáng VFX, rung nhẹ màn hình và mở các bậc platform thu gọn.
+    /// chuyển màu đèn sang xanh lá, phát tia sáng VFX, rung nhẹ màn hình và mở các bậc platform thu gọn.
     /// </summary>
     public class PlatformButton : MonoBehaviour, IInteractable
     {
@@ -20,6 +21,12 @@ namespace Se7en.Interaction
 
         [Tooltip("Prefab hiệu ứng tia sáng khi bấm nút thành công.")]
         [SerializeField] private GameObject sparkVfxPrefab;
+
+        [Tooltip("Hiệu ứng phát sáng nhấp nháy của nút (tùy chọn).")]
+        [SerializeField] private ButtonGlowPulse glowPulse;
+
+        [Tooltip("Màu phát sáng sau khi nút đã được bấm (Xanh lá #2EE67B).")]
+        [SerializeField] private Color activatedGlowColor = new Color(0.18f, 0.90f, 0.48f, 1f);
 
         private bool _isActivated;
 
@@ -44,6 +51,11 @@ namespace Se7en.Interaction
 
             _isActivated = true;
             transform.position += pressedWorldOffset;
+
+            if (glowPulse != null)
+            {
+                glowPulse.SetGlowState(activatedGlowColor, enablePulse: false);
+            }
 
             ThirdPersonFreeCamera.RequestShake(0.35f, 0.12f);
 

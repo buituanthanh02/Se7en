@@ -1,3 +1,4 @@
+using Se7en.CameraSystem;
 using Se7en.Interaction;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,21 +7,15 @@ namespace Se7en.UI
 {
     /// <summary>
     /// Biển nhắc tương tác World-Space kiểu Roblox ProximityPrompt:
-    /// nổi trực tiếp tại vị trí Cửa / Nút bấm trong không gian 3D, luôn quay mặt về phía Camera,
-    /// có hiệu ứng bung nảy khi tiến lại gần và hỗ trợ cả bấm phím [F] lẫn click chuột trái trực tiếp.
+    /// tự động đổi ký hiệu phím theo chế độ camera đang bật ("Click" khi ở chế độ Hold chuột trái mặc định,
+    /// hoặc "F" khi ở chế độ khóa chuột 360°), luôn hỗ trợ cả click chuột trái lẫn bấm phím F.
     /// </summary>
     public class WorldInteractPrompt : MonoBehaviour
     {
-        [Tooltip("Canvas World-Space chứa biển nhắc.")]
         [SerializeField] private Canvas worldCanvas;
-
-        [Tooltip("Container để làm hiệu ứng phóng to / thu nhỏ mượt kiểu Roblox.")]
         [SerializeField] private RectTransform visualRoot;
-
-        [Tooltip("Nút bấm trên World-Space UI để vẫn hỗ trợ click chuột trái trực tiếp.")]
         [SerializeField] private Button clickButton;
-
-        [Tooltip("Nhãn hành động (ví dụ: Mở cửa, Bấm nút).")]
+        [SerializeField] private Text keycapLabel;
         [SerializeField] private Text actionLabel;
 
         [Tooltip("Độ nâng nhẹ theo trục Y trên vật thể tương tác.")]
@@ -51,35 +46,32 @@ namespace Se7en.UI
                 visualRoot.localScale = Vector3.zero;
             }
 
+            if (keycapLabel == null && visualRoot != null)
+            {
+                Transform keyTxt = visualRoot.Find("KeycapBadge/KeyText");
+                if (keyTxt != null) keycapLabel = keyTxt.GetComponent<Text>();
+            }
+
             gameObject.SetActive(false);
         }
 
         private void OnEnable()
         {
-            if (clickButton != null)
-            {
-                clickButton.onClick.AddListener(HandleWorldIconClicked);
-            }
+            if (clickButton != null) clickButton.onClick.AddListener(HandleWorldIconClicked);
+            ThirdPersonFreeCamera.OnCameraModeChanged += UpdateKeycapMode;
+            SyncKeycapMode();
         }
 
         private void OnDisable()
         {
-            if (clickButton != null)
-            {
-                clickButton.onClick.RemoveListener(HandleWorldIconClicked);
-            }
+            if (clickButton != null) clickButton.onClick.RemoveListener(HandleWorldIconClicked);
+            ThirdPersonFreeCamera.OnCameraModeChanged -= UpdateKeycapMode;
         }
 
-        /// <summary>Gắn nguồn sự kiện từ PlayerInteractor.</summary>
         public void BindInteractor(PlayerInteractor interactor)
         {
-            if (_interactor != null)
-            {
-                _interactor.OnTargetChanged -= HandleTargetChanged;
-            }
-
+            if (_interactor != null) _interactor.OnTargetChanged -= HandleTargetChanged;
             _interactor = interactor;
-
             if (_interactor != null)
             {
                 _interactor.OnTargetChanged += HandleTargetChanged;
@@ -89,9 +81,29 @@ namespace Se7en.UI
 
         private void OnDestroy()
         {
-            if (_interactor != null)
+            if (_interactor != null) _interactor.OnTargetChanged -= HandleTargetChanged;
+        }
+
+        private void SyncKeycapMode()
+        {
+            bool holdLeft = ThirdPersonFreeCamera.ActiveInstance == null || ThirdPersonFreeCamera.ActiveInstance.RequireHoldLeftMouse;
+            UpdateKeycapMode(holdLeft);
+        }
+
+        private void UpdateKeycapMode(bool requireHoldLeftMouse)
+        {
+            if (keycapLabel == null) return;
+
+            // Khi đang ở chế độ mặc định (Hold chuột trái + hiện chuột), nhắc rõ bấm chuột (vẫn dùng F được).
+            if (requireHoldLeftMouse)
             {
-                _interactor.OnTargetChanged -= HandleTargetChanged;
+                keycapLabel.text = "Click";
+                keycapLabel.fontSize = 18;
+            }
+            else
+            {
+                keycapLabel.text = "F";
+                keycapLabel.fontSize = 30;
             }
         }
 
@@ -102,11 +114,8 @@ namespace Se7en.UI
 
             if (_isVisible)
             {
-                if (actionLabel != null)
-                {
-                    actionLabel.text = target.PromptLabel;
-                }
-
+                if (actionLabel != null) actionLabel.text = target.PromptLabel;
+                SyncKeycapMode();
                 gameObject.SetActive(true);
                 UpdateWorldPose();
             }
@@ -118,10 +127,7 @@ namespace Se7en.UI
 
         private void HandleWorldIconClicked()
         {
-            if (_interactor != null)
-            {
-                _interactor.InteractWithCurrent();
-            }
+            if (_interactor != null) _interactor.InteractWithCurrent();
         }
 
         private void LateUpdate()
@@ -129,10 +135,7 @@ namespace Se7en.UI
             if (_mainCamera == null)
             {
                 _mainCamera = Camera.main;
-                if (worldCanvas != null && _mainCamera != null)
-                {
-                    worldCanvas.worldCamera = _mainCamera;
-                }
+                if (worldCanvas != null && _mainCamera != null) worldCanvas.worldCamera = _mainCamera;
             }
 
             float targetScale = _isVisible ? 1f : 0f;
@@ -141,18 +144,13 @@ namespace Se7en.UI
             if (!_isVisible && _currentScale < 0.03f)
             {
                 _currentScale = 0f;
-                if (visualRoot != null)
-                {
-                    visualRoot.localScale = Vector3.zero;
-                }
-
+                if (visualRoot != null) visualRoot.localScale = Vector3.zero;
                 gameObject.SetActive(false);
                 return;
             }
 
             if (visualRoot != null)
             {
-                // Nhịp nhấp nhẹ tạo cảm giác sống động kiểu Roblox ProximityPrompt.
                 float pulse = _isVisible ? (1f + Mathf.Sin(Time.unscaledTime * 5f) * 0.035f) : 1f;
                 visualRoot.localScale = Vector3.one * (_currentScale * pulse);
             }
@@ -162,16 +160,11 @@ namespace Se7en.UI
 
         private void UpdateWorldPose()
         {
-            if (_boundTarget == null || _mainCamera == null)
-            {
-                return;
-            }
+            if (_boundTarget == null || _mainCamera == null) return;
 
             Vector3 anchor = _boundTarget.InteractionPosition + worldOffset;
             Vector3 toCam = (_mainCamera.transform.position - anchor).normalized;
             transform.position = anchor + toCam * towardCameraOffset;
-
-            // Billboard luôn quay thẳng về mặt Camera.
             transform.rotation = _mainCamera.transform.rotation;
         }
     }

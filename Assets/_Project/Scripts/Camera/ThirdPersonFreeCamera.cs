@@ -1,19 +1,21 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace Se7en.CameraSystem
 {
     /// <summary>
-    /// Free Camera góc nhìn thứ 3 kiểu Roblox / game 3D chuẩn:
-    /// - Mặc định: khóa & ẩn chuột (CursorLockMode.Locked) để xoay camera 360° thoải mái không vướng mép màn hình.
-    /// - Tự động mở khóa & hiện chuột khi mở Pause (Esc), Death/Win, giữ Left Alt, hoặc bật chế độ Hold chuột trái (đề gốc).
+    /// Free Camera góc nhìn thứ 3:
+    /// - Mặc định (đúng đề PDF): Hold & kéo chuột trái để xoay cam; nhả ra con trỏ tự do để click UI icon / Pause / Reset.
+    /// - Chế độ phụ (nhấn phím Tab hoặc đổi trong Pause Panel): khóa chuột xoay 360° + bấm F.
     /// </summary>
     public class ThirdPersonFreeCamera : MonoBehaviour
     {
         private const string SensitivityPrefKey = "Se7en_MouseSensitivity";
-        private const string HoldLeftPrefKey = "Se7en_HoldLeftToRotate";
+        private const string HoldLeftPrefKey = "Se7en_HoldLeftToRotate_v2";
 
         public static ThirdPersonFreeCamera ActiveInstance { get; private set; }
+        public static event Action<bool> OnCameraModeChanged;
 
         [Tooltip("Điểm tâm trên nhân vật mà camera bám theo (CameraTarget ngang vai/đầu).")]
         [SerializeField] private Transform target;
@@ -21,8 +23,11 @@ namespace Se7en.CameraSystem
         [Tooltip("Cấu hình góc nhìn thứ 3.")]
         [SerializeField] private CameraConfig config;
 
-        [Tooltip("false = khóa chuột xoay 360° thoải mái; true = hiện chuột & giữ chuột trái để xoay (theo đề gốc).")]
-        [SerializeField] private bool requireHoldLeftMouse = false;
+        [Tooltip("true (mặc định đúng đề PDF) = giữ chuột trái xoay cam + hiện chuột; false = khóa chuột xoay 360°.")]
+        [SerializeField] private bool requireHoldLeftMouse = true;
+
+        [Tooltip("Phím chuyển nhanh giữa chế độ Hold chuột trái (đề gốc) và Khóa chuột 360°.")]
+        [SerializeField] private KeyCode modeToggleKey = KeyCode.Tab;
 
         private float _yaw;
         private float _pitch;
@@ -30,6 +35,7 @@ namespace Se7en.CameraSystem
         private Vector3 _followVelocity;
         private bool _isDraggingCamera;
         private bool _uiCursorRequested;
+        private float _currentDistance;
 
         private float _sensitivityMultiplier = 1f;
         private float _shakeTimer;
@@ -43,7 +49,7 @@ namespace Se7en.CameraSystem
         {
             ActiveInstance = this;
             _sensitivityMultiplier = PlayerPrefs.GetFloat(SensitivityPrefKey, 1f);
-            requireHoldLeftMouse = PlayerPrefs.GetInt(HoldLeftPrefKey, requireHoldLeftMouse ? 1 : 0) == 1;
+            requireHoldLeftMouse = PlayerPrefs.GetInt(HoldLeftPrefKey, 1) == 1;
         }
 
         private void OnDestroy()
@@ -53,7 +59,6 @@ namespace Se7en.CameraSystem
                 ActiveInstance = null;
             }
 
-            // Luôn nhả khóa chuột khi thoát Play Mode hoặc load lại scene.
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
@@ -63,10 +68,12 @@ namespace Se7en.CameraSystem
             if (config != null)
             {
                 _pitch = Mathf.Clamp(config.initialPitch, config.minPitch, config.maxPitch);
+                _currentDistance = config.distance;
             }
             else
             {
                 _pitch = 20f;
+                _currentDistance = 5f;
             }
 
             if (target != null)
@@ -77,6 +84,7 @@ namespace Se7en.CameraSystem
             }
 
             ApplyCursorState();
+            OnCameraModeChanged?.Invoke(requireHoldLeftMouse);
         }
 
         private void LateUpdate()
@@ -84,6 +92,11 @@ namespace Se7en.CameraSystem
             if (target == null || config == null)
             {
                 return;
+            }
+
+            if (Time.timeScale > 0.001f && !_uiCursorRequested && Input.GetKeyDown(modeToggleKey))
+            {
+                SetRequireHoldLeftMouse(!requireHoldLeftMouse);
             }
 
             ApplyCursorState();
@@ -103,34 +116,20 @@ namespace Se7en.CameraSystem
 
             if (shouldShowCursor)
             {
-                if (Cursor.lockState != CursorLockMode.None)
-                {
-                    Cursor.lockState = CursorLockMode.None;
-                }
-
-                if (!Cursor.visible)
-                {
-                    Cursor.visible = true;
-                }
+                if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+                if (!Cursor.visible) Cursor.visible = true;
             }
             else
             {
-                if (Cursor.lockState != CursorLockMode.Locked)
-                {
-                    Cursor.lockState = CursorLockMode.Locked;
-                }
-
-                if (Cursor.visible)
-                {
-                    Cursor.visible = false;
-                }
+                if (Cursor.lockState != CursorLockMode.Locked) Cursor.lockState = CursorLockMode.Locked;
+                if (Cursor.visible) Cursor.visible = false;
             }
         }
 
         private void HandleMouseRotationInput()
         {
             bool holdingAlt = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
-            if (holdingAlt)
+            if (!requireHoldLeftMouse && holdingAlt)
             {
                 return;
             }
@@ -176,9 +175,16 @@ namespace Se7en.CameraSystem
                     config.followSmoothTime);
             }
 
+            // Lùi camera ~10% khi vào Phòng 2 để khoe tỷ lệ khổng lồ (có thể tắt bằng đặt multiplier = 1.0).
+            bool inRoom2 = target.position.x > config.room2BoundaryX;
+            float desiredDist = inRoom2 ? config.distance * config.room2DistanceMultiplier : config.distance;
+            _currentDistance = immediate
+                ? desiredDist
+                : Mathf.Lerp(_currentDistance, desiredDist, Time.unscaledDeltaTime * config.distanceTransitionSpeed);
+
             Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
             Vector3 desiredDirection = rotation * Vector3.back;
-            float actualDistance = ResolveWallCollision(_currentTargetPos, desiredDirection, config.distance);
+            float actualDistance = ResolveWallCollision(_currentTargetPos, desiredDirection, _currentDistance);
 
             Vector3 shakeOffset = ComputeShakeOffset();
             transform.position = _currentTargetPos + desiredDirection * actualDistance + shakeOffset;
@@ -187,14 +193,11 @@ namespace Se7en.CameraSystem
 
         private Vector3 ComputeShakeOffset()
         {
-            if (_shakeTimer <= 0f)
-            {
-                return Vector3.zero;
-            }
+            if (_shakeTimer <= 0f) return Vector3.zero;
 
             _shakeTimer -= Time.unscaledDeltaTime;
             float decay = Mathf.Clamp01(_shakeTimer / Mathf.Max(0.001f, _shakeDuration));
-            return Random.insideUnitSphere * (_shakeMagnitude * decay);
+            return UnityEngine.Random.insideUnitSphere * (_shakeMagnitude * decay);
         }
 
         private float ResolveWallCollision(Vector3 pivot, Vector3 direction, float maxDist)
@@ -214,7 +217,6 @@ namespace Se7en.CameraSystem
             return maxDist;
         }
 
-        /// <summary>Cho phép HUD yêu cầu mở khóa chuột (khi Pause / Death / Win).</summary>
         public void SetUiCursorMode(bool showCursor)
         {
             _uiCursorRequested = showCursor;
@@ -230,10 +232,7 @@ namespace Se7en.CameraSystem
 
         public static void RequestShake(float duration, float magnitude)
         {
-            if (ActiveInstance != null)
-            {
-                ActiveInstance.Shake(duration, magnitude);
-            }
+            if (ActiveInstance != null) ActiveInstance.Shake(duration, magnitude);
         }
 
         public void SetSensitivityMultiplier(float value)
@@ -247,15 +246,13 @@ namespace Se7en.CameraSystem
             requireHoldLeftMouse = requireHold;
             PlayerPrefs.SetInt(HoldLeftPrefKey, requireHold ? 1 : 0);
             ApplyCursorState();
+            OnCameraModeChanged?.Invoke(requireHoldLeftMouse);
         }
 
         public void SetTarget(Transform newTarget)
         {
             target = newTarget;
-            if (target != null)
-            {
-                _currentTargetPos = target.position;
-            }
+            if (target != null) _currentTargetPos = target.position;
         }
     }
 }

@@ -21,6 +21,18 @@ namespace Se7en.CameraSystem
         [Range(0f, 0.5f)]
         public float followSmoothTime = 0.06f;
 
+        [Header("Phòng 2 (Tỷ lệ toy-size)")]
+        [Tooltip("Hệ số lùi camera khi vào Phòng 2 để khoe không gian khổng lồ (1.0 = tắt, 1.1 = lùi 10%).")]
+        [Range(1.0f, 1.35f)]
+        public float room2DistanceMultiplier = 1.10f;
+
+        [Tooltip("Tọa độ X ranh giới bước sang Phòng 2.")]
+        public float room2BoundaryX = 17.5f;
+
+        [Tooltip("Tốc độ chuyển mượt khoảng cách camera giữa Phòng 1 và Phòng 2.")]
+        [Min(0.5f)]
+        public float distanceTransitionSpeed = 3.0f;
+
         [Header("Xoay chuột trái")]
         [Tooltip("Độ nhạy xoay ngang (Yaw) khi giữ và kéo chuột trái.")]
         [Min(0.1f)]

@@ -20,6 +20,10 @@ namespace Se7en.Hazards
         [Tooltip("Tốc độ xoay ở Ngày 1 (độ/giây). Số âm = xoay ngược chiều kim đồng hồ.")]
         [SerializeField] private float degreesPerSecond = 62f;
 
+        [Tooltip("Độ lệch pha khởi đầu (0 đến 1 cho nửa vòng 180° của thanh đôi). 0.5 = xoay lệch 90° so với rotor gốc.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float phaseOffset = 0f;
+
         [Header("Cấu hình Ngày 2 (Hard Mode)")]
         [Tooltip("Nếu bật, trục xoay này chỉ xuất hiện trong Ngày 2.")]
         [SerializeField] private bool onlyInHardMode = false;
@@ -45,6 +49,11 @@ namespace Se7en.Hazards
             }
 
             _normalizedAxis = rotationAxis.sqrMagnitude > 0.0001f ? rotationAxis.normalized : Vector3.up;
+            _currentAngle = phaseOffset * 180f;
+            if (Mathf.Abs(_currentAngle) > 0.01f)
+            {
+                transform.rotation = Quaternion.AngleAxis(_currentAngle, _normalizedAxis);
+            }
 
             if (onlyInHardMode && !GameModeController.IsHardMode)
             {

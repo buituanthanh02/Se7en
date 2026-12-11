@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Se7en.Audio;
 using Se7en.Gameplay;
@@ -60,6 +61,11 @@ namespace Se7en.Hazards
         private Transform _cachedPlayer;
 
         public Vector3 CurrentWorldPosition => transform.position;
+
+        /// <summary>
+        /// Bắn đúng đầu mỗi nửa chu kỳ quét (đồng bộ với cảnh báo âm thanh) để VFX gợn sàn kích hoạt mà không poll trong Update.
+        /// </summary>
+        public event Action<Vector3> OnSweepHalfCycle;
 
         private void Awake()
         {
@@ -147,11 +153,6 @@ namespace Se7en.Hazards
 
         private void CheckWarningTelegraph(float cycleProgress)
         {
-            if (!enableWarningSfx || AudioManager.Instance == null || _cachedPlayer == null)
-            {
-                return;
-            }
-
             // Báo hiệu nhẹ ngay đầu mỗi nửa chu kỳ quét khi người chơi đứng trong tầm quan sát.
             int halfCycleIndex = Mathf.FloorToInt((cycleProgress + 0.25f) * 2f);
             if (halfCycleIndex == _lastHalfCycleIndex)
@@ -162,6 +163,13 @@ namespace Se7en.Hazards
             bool isFirstSample = _lastHalfCycleIndex < 0;
             _lastHalfCycleIndex = halfCycleIndex;
             if (isFirstSample)
+            {
+                return;
+            }
+
+            OnSweepHalfCycle?.Invoke(transform.position);
+
+            if (!enableWarningSfx || AudioManager.Instance == null || _cachedPlayer == null)
             {
                 return;
             }

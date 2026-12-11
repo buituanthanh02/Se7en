@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Se7en.Audio;
 using Se7en.Gameplay;
@@ -47,6 +48,12 @@ namespace Se7en.Hazards
         private bool _hasCapturedRestPos;
         private bool _isCrumbling;
         private Coroutine _crumbleRoutine;
+
+        /// <summary>Bắn ngay thời điểm bậc sập biến mất kèm vị trí mặt bậc để nổ bụi sập.</summary>
+        public event Action<Vector3> OnCrumbled;
+
+        /// <summary>Bắn ngay thời điểm bậc hồi sinh trở lại kèm vị trí mặt bậc để nổ bụi hồi sinh.</summary>
+        public event Action<Vector3> OnRespawned;
 
         private void Awake()
         {
@@ -142,6 +149,9 @@ namespace Se7en.Hazards
                 AudioManager.Instance.PlayCrumbleBreak();
             }
 
+            Vector3 breakCenter = _collider != null ? _collider.bounds.center : _restWorldPos;
+            OnCrumbled?.Invoke(breakCenter);
+
             if (_collider != null) _collider.enabled = false;
             SetVisualsActive(false);
             transform.position = _restWorldPos + Vector3.down * 1.4f;
@@ -153,6 +163,9 @@ namespace Se7en.Hazards
             ClearWarningEmission();
             SetVisualsActive(true);
             if (_collider != null) _collider.enabled = true;
+
+            Vector3 respawnCenter = _collider != null ? _collider.bounds.center : _restWorldPos;
+            OnRespawned?.Invoke(respawnCenter);
 
             _isCrumbling = false;
             _crumbleRoutine = null;

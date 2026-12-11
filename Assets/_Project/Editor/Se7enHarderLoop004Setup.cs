@@ -17,6 +17,7 @@ namespace Se7en.EditorTools
     {
         private const string PrefabHazardFolder = "Assets/_Project/Prefabs/Hazards";
         private const string MovingHazardPrefabPath = PrefabHazardFolder + "/MovingHazard_LaserBar.prefab";
+        private const string PulsingHazardPrefabPath = PrefabHazardFolder + "/PulsingHazard_LaserStrip.prefab";
         private const string MatFolder = "Assets/_Project/Materials";
 
         private static readonly Color RedDanger = new Color(1.0f, 0.23f, 0.19f, 1f);
@@ -224,6 +225,134 @@ namespace Se7en.EditorTools
             Debug.Log("[Se7en004-P0FakeWin] Hoàn tất Step 2: StatusPanel + nút to 'Vào Ngày 2 →' + " + flickerLights.Count + " đèn hù + Objective AccentBar.");
         }
 
+        [MenuItem("Tools/Se7en/004 Step 3 - P1 Hard Mode")]
+        public static void ApplyP1HardModeHazards()
+        {
+            EnsureFolders();
+
+            GameObject gameplay = GameObject.Find("Gameplay");
+            if (gameplay == null)
+            {
+                Debug.LogError("[Se7en004-P1] Không tìm thấy Gameplay root!");
+                return;
+            }
+
+            GameObject movingPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MovingHazardPrefabPath);
+            if (movingPrefab == null) movingPrefab = CreateOrUpdateMovingHazardPrefab();
+            GameObject pulsingPrefab = CreateOrUpdatePulsingHazardPrefab();
+
+            Material matDarkMetal = AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/Mat_DarkMetal.mat");
+            Material matStripe = AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/Mat_HazardStripe.mat");
+
+            // 1. Phòng 1 (Ngày 2): Hazard động #1 quét trên sàn trước khu vực leo thùng
+            SpawnOrUpdateMovingHazard(
+                gameplay.transform,
+                movingPrefab,
+                "Day2_Room1_FloorSweeper",
+                new Vector3(7.20f, 0.85f, -3.50f),
+                new Vector3(4.60f, 0.24f, 0.28f),
+                Vector3.forward,
+                amplitude: 2.00f,
+                cyclePeriod: 3.60f,
+                phaseOffset: 0.10f,
+                onlyInHardMode: true,
+                hardSpeedMult: 1.30f);
+            BuildTrackRails(gameplay.transform, "Day2_Room1_FloorSweeper_Rails", new Vector3(7.20f, 0.59f, -3.50f), 4.60f, 4.25f, matDarkMetal, matStripe, true);
+
+            // 2. Phòng 1 (Ngày 2): Hazard động #2 quét nhẹ trên mặt bàn Desk.002 trước bậc thùng carton
+            SpawnOrUpdateMovingHazard(
+                gameplay.transform,
+                movingPrefab,
+                "Day2_Room1_DeskSweeper",
+                new Vector3(11.60f, 3.14f, -5.30f),
+                new Vector3(3.10f, 0.22f, 0.24f),
+                Vector3.forward,
+                amplitude: 0.85f,
+                cyclePeriod: 3.50f,
+                phaseOffset: 0.55f,
+                onlyInHardMode: true,
+                hardSpeedMult: 1.30f);
+            BuildTrackRails(gameplay.transform, "Day2_Room1_DeskSweeper_Rails", new Vector3(11.60f, 2.94f, -5.30f), 3.10f, 1.95f, matDarkMetal, matStripe, true);
+
+            // 3. Phòng 2 (Ngày 2): Hazard động bổ sung phía sau khung nâu trên Tea Table
+            SpawnOrUpdateMovingHazard(
+                gameplay.transform,
+                movingPrefab,
+                "Day2_Room2_TeaTable_RearSweeper",
+                new Vector3(33.00f, 9.34f, 4.15f),
+                new Vector3(6.80f, 0.26f, 0.30f),
+                Vector3.forward,
+                amplitude: 1.05f,
+                cyclePeriod: 3.50f,
+                phaseOffset: 0.70f,
+                onlyInHardMode: true,
+                hardSpeedMult: 1.30f);
+            BuildTrackRails(gameplay.transform, "Day2_Room2_TeaTable_RearSweeper_Rails", new Vector3(33.00f, 9.17f, 4.15f), 6.80f, 2.35f, matDarkMetal, matStripe, true);
+
+            // 4. Phòng 2 (Ngày 2): Sàn tia laser nhấp nháy theo chu kỳ trên Table 2 .002 (giữa Trap_Table2 và cửa Vent 2)
+            Transform oldPulse = gameplay.transform.Find("Day2_Room2_PulseLaser_Table2");
+            if (oldPulse != null) Object.DestroyImmediate(oldPulse.gameObject);
+
+            GameObject pulseGo = (GameObject)PrefabUtility.InstantiatePrefab(pulsingPrefab, gameplay.transform);
+            pulseGo.name = "Day2_Room2_PulseLaser_Table2";
+            pulseGo.transform.position = new Vector3(20.64f, 6.44f, 12.95f);
+            pulseGo.transform.rotation = Quaternion.identity;
+            pulseGo.transform.localScale = new Vector3(3.50f, 0.24f, 0.42f);
+
+            PulsingHazard ph = pulseGo.GetComponent<PulsingHazard>();
+            SerializedObject phSo = new SerializedObject(ph);
+            phSo.FindProperty("activeDuration").floatValue = 1.60f;
+            phSo.FindProperty("inactiveDuration").floatValue = 1.60f;
+            phSo.FindProperty("warningDuration").floatValue = 0.65f;
+            phSo.FindProperty("phaseOffset").floatValue = 0.20f;
+            phSo.FindProperty("onlyInHardMode").boolValue = true;
+            phSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Đế sọc cảnh báo hai đầu cho sàn tia nhấp nháy (ẩn ở Ngày 1 qua HardModeOnlyActivator)
+            Transform oldPulseBase = gameplay.transform.Find("Day2_Room2_PulseLaser_Base");
+            if (oldPulseBase != null) Object.DestroyImmediate(oldPulseBase.gameObject);
+            GameObject pulseBase = new GameObject("Day2_Room2_PulseLaser_Base");
+            pulseBase.transform.SetParent(gameplay.transform, false);
+            pulseBase.transform.position = new Vector3(20.64f, 6.28f, 12.95f);
+            pulseBase.AddComponent<HardModeOnlyActivator>();
+            CreateVisualBox(pulseBase.transform, "BaseRail", new Vector3(0f, 0.02f, 0f), new Vector3(3.60f, 0.05f, 0.56f), matDarkMetal);
+            CreateVisualBox(pulseBase.transform, "Post_Left", new Vector3(-1.80f, 0.18f, 0f), new Vector3(0.32f, 0.36f, 0.58f), matStripe);
+            CreateVisualBox(pulseBase.transform, "Post_Right", new Vector3(1.80f, 0.18f, 0f), new Vector3(0.32f, 0.36f, 0.58f), matStripe);
+
+            SaveSceneAndAssets();
+            Debug.Log("[Se7en004-P1] Hoàn tất Step 3: 2 hazard động Ngày 2 Phòng 1 + 1 hazard động & 1 sàn tia nhấp nháy (PulsingHazard) Ngày 2 Phòng 2.");
+        }
+
+        private static GameObject CreateOrUpdatePulsingHazardPrefab()
+        {
+            EnsureFolders();
+            Material matRedGlow = AssetDatabase.LoadAssetAtPath<Material>(MatFolder + "/Mat_DangerRedGlow.mat");
+
+            GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            temp.name = "PulsingHazard_LaserStrip";
+            temp.transform.localScale = Vector3.one;
+
+            BoxCollider col = temp.GetComponent<BoxCollider>();
+            col.isTrigger = true;
+
+            Rigidbody rb = temp.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+
+            Renderer rend = temp.GetComponent<Renderer>();
+            if (rend != null && matRedGlow != null)
+            {
+                rend.sharedMaterial = matRedGlow;
+            }
+
+            temp.AddComponent<HazardZone>();
+            temp.AddComponent<PulsingHazard>();
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(temp, PulsingHazardPrefabPath);
+            Object.DestroyImmediate(temp);
+            return saved;
+        }
+
         private static void EnsureFolders()
         {
             if (!AssetDatabase.IsValidFolder(PrefabHazardFolder))
@@ -362,7 +491,7 @@ namespace Se7en.EditorTools
 
             if (onlyInHardMode)
             {
-                // Dùng Day2VisualGate (thêm ở bước P1) khi cần ẩn ray ở Ngày 1
+                group.AddComponent<HardModeOnlyActivator>();
             }
 
             return group;

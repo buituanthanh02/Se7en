@@ -25,17 +25,17 @@ namespace Se7en.Visuals
         [Header("Méo màu & Ánh sáng u ám")]
         [Tooltip("Biên độ trượt Hue Shift chậm trên ColorGrading runtime (độ).")]
         [Range(0f, 45f)]
-        [SerializeField] private float hueDriftAmplitude = 18f;
+        [SerializeField] private float hueDriftAmplitude = 12f;
 
         [Tooltip("Giảm độ bão hòa màu trong Ngày 2.")]
-        [SerializeField] private float saturationDrop = -16f;
+        [SerializeField] private float saturationDrop = -12f;
 
         [Tooltip("Tăng độ tương phản gắt trong Ngày 2.")]
-        [SerializeField] private float contrastBoost = 18f;
+        [SerializeField] private float contrastBoost = 12f;
 
         [Tooltip("Đẩy thêm Vignette nền trong Ngày 2.")]
         [Range(0f, 0.25f)]
-        [SerializeField] private float extraVignette = 0.10f;
+        [SerializeField] private float extraVignette = 0.06f;
 
         [Header("Âm thanh bất an thoảng qua")]
         [Tooltip("Khoảng thời gian nhỏ nhất giữa 2 tiếng kẽo kẹt/thì thầm (giây).")]
@@ -85,20 +85,20 @@ namespace Se7en.Visuals
             _origAmbientEq = RenderSettings.ambientEquatorColor;
             _origAmbientGround = RenderSettings.ambientGroundColor;
 
-            // Khí quyển u ám tím-đỏ đặc quánh hơn như cơn ác mộng
+            // Khí quyển u ám tím-đỏ đặc trưng cơn ác mộng nhưng giữ đủ fill/ambient để sàn, hazard & chữ tường luôn đọc rõ
             RenderSettings.fog = true;
-            RenderSettings.fogColor = new Color(0.18f, 0.08f, 0.14f, 1f);
-            RenderSettings.fogDensity = 0.0085f;
-            RenderSettings.ambientSkyColor = new Color(0.42f, 0.28f, 0.38f);
-            RenderSettings.ambientEquatorColor = new Color(0.24f, 0.15f, 0.22f);
-            RenderSettings.ambientGroundColor = new Color(0.10f, 0.06f, 0.09f);
+            RenderSettings.fogColor = new Color(0.20f, 0.10f, 0.17f, 1f);
+            RenderSettings.fogDensity = 0.0068f;
+            RenderSettings.ambientSkyColor = new Color(0.54f, 0.40f, 0.50f);
+            RenderSettings.ambientEquatorColor = new Color(0.36f, 0.25f, 0.34f);
+            RenderSettings.ambientGroundColor = new Color(0.18f, 0.12f, 0.17f);
 
             if (_directionalLight != null)
             {
                 _origDirColor = _directionalLight.color;
                 _origDirIntensity = _directionalLight.intensity;
-                _directionalLight.color = new Color(0.86f, 0.56f, 0.54f);
-                _directionalLight.intensity = 0.82f;
+                _directionalLight.color = new Color(0.90f, 0.64f, 0.62f);
+                _directionalLight.intensity = 0.96f;
             }
 
             _appliedRuntimeLook = true;

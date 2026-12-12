@@ -801,26 +801,26 @@ namespace Se7en.UI
             {
                 case 0:
                     objectiveText.text = isHard
-                        ? "[Ngày 2] Mục tiêu: Leo thùng & né bẫy mở ống gió P1"
-                        : "Mục tiêu: Leo thùng & mở ống thông gió Phòng 1";
+                        ? "[Ngày 2] Mở ống gió Phòng 1"
+                        : "Mở ống gió Phòng 1";
                     objectiveText.color = isHard ? hardModeObjectiveColor : new Color(0.92f, 0.96f, 1.0f, 1f);
                     break;
                 case 1:
                     objectiveText.text = isHard
-                        ? "[Ngày 2] Mục tiêu: Né laser & bấm nút Cyan mở Platform P2"
-                        : "Mục tiêu: Bấm nút Cyan mở cầu Platform Phòng 2";
+                        ? "[Ngày 2] Bấm nút Cyan mở cầu P2"
+                        : "Bấm nút Cyan mở cầu Phòng 2";
                     objectiveText.color = isHard ? hardModeObjectiveColor : new Color(0.22f, 0.91f, 1.0f, 1f);
                     break;
                 case 2:
                     objectiveText.text = isHard
-                        ? "[Ngày 2] Mục tiêu: Vượt bẫy động & ống gió tới FINISH"
-                        : "Mục tiêu: Vượt bẫy & ống thông gió tới Cổng FINISH";
+                        ? "[Ngày 2] Tới Cổng sáng cuối đường"
+                        : "Tới Cổng sáng FINISH";
                     objectiveText.color = isHard ? hardModeObjectiveColor : new Color(1.0f, 0.85f, 0.45f, 1f);
                     break;
                 default:
                     objectiveText.text = isHard
-                        ? "[Ngày 2] Mục tiêu: Hoàn thành chế độ Khó!"
-                        : "Mục tiêu: Hoàn thành! (Đã về đích)";
+                        ? "[Ngày 2] Đã thức dậy!"
+                        : "Đã về đích!";
                     objectiveText.color = new Color(0.18f, 0.90f, 0.48f, 1f);
                     break;
             }

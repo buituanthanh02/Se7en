@@ -201,7 +201,7 @@ namespace Se7en.UI
             _isResetting = false;
             _awaitingHorrorTrigger = false;
             _settingsOpenedFromMainMenu = false;
-            _elapsedRunSeconds = 0f;
+            _elapsedRunSeconds = GameModeController.StageElapsedSeconds;
             _lastObjectiveStage = -1;
 
             if (freeCamera == null) freeCamera = FindObjectOfType<ThirdPersonFreeCamera>();
@@ -260,6 +260,7 @@ namespace Se7en.UI
         private void HandleMainMenuPlayClicked()
         {
             PlayUiClick();
+            GameModeController.ResetStageTimer();
             _elapsedRunSeconds = 0f;
             UpdateSpeedrunTimerDisplay();
             SetMainMenuState(false);
@@ -282,6 +283,7 @@ namespace Se7en.UI
 
         private void HandleReturnToMainMenuClicked()
         {
+            GameModeController.ResetStageTimer();
             GameModeController.RequestNormalModeForNextLoad(showMainMenu: true);
             ReloadCurrentScene();
         }
@@ -406,9 +408,9 @@ namespace Se7en.UI
             {
                 if (statusTitleText != null)
                 {
-                    statusTitleText.text = "BẠN ĐÃ THUA! (Ngày 2)\nChạm bẫy hoặc rơi xuống vực";
+                    statusTitleText.text = "CHƯA TỈNH ĐƯỢC! (Màn 2)\nChạm bẫy hoặc rơi xuống vực";
                 }
-                ConfigureStatusButtons(showDay2Button: true, day2Label: "Thử lại Ngày 2", resetLabel: "Về Ngày 1 (Reset)");
+                ConfigureStatusButtons(showDay2Button: true, day2Label: "Thử lại Màn 2", resetLabel: "Về Màn 1 (Reset)");
             }
             else
             {
@@ -416,7 +418,7 @@ namespace Se7en.UI
                 {
                     statusTitleText.text = "BẠN ĐÃ THUA!\nChạm bẫy hoặc rơi xuống vực";
                 }
-                ConfigureStatusButtons(showDay2Button: false, day2Label: "Vào Ngày 2 →", resetLabel: "Chơi lại (Reset)");
+                ConfigureStatusButtons(showDay2Button: false, day2Label: "Vào Màn 2 →", resetLabel: "Thử lại (Reset)");
             }
 
             if (freeCamera != null) freeCamera.SetUiCursorMode(true);
@@ -435,18 +437,17 @@ namespace Se7en.UI
                 _awaitingHorrorTrigger = false;
                 if (statusTitleText != null)
                 {
-                    statusTitleText.text = "CHIẾN THẮNG NGÀY 2!\nBạn đã thoát khỏi trường học trong đêm!\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
+                    statusTitleText.text = "ĐÃ TỈNH DẬY KỊP GIỜ!\nChuông báo thức đã gọi bạn dậy!\nTổng thời gian Màn 2: " + FormatRunTime(_elapsedRunSeconds);
                 }
-                ConfigureStatusButtons(showDay2Button: true, day2Label: "Mơ tiếp giấc này", resetLabel: "Ngủ lại từ đầu");
+                ConfigureStatusButtons(showDay2Button: true, day2Label: "Chạy lại Màn 2", resetLabel: "Chơi lại từ đầu");
                 return;
             }
 
-            // Hiện bảng Win thật đúng đề PDF NGAY LẬP TỨC kèm 2 nút rõ ràng (không tự đổi nút sau 1.5s gây bấm nhầm).
-            // Bấm "Tiếp tục →" mới kích hoạt phân đoạn hù đa nhịp và mở lời mời sang Ngày 2!
+            // Hiện bảng Win Màn 1 kèm 2 nút rõ ràng; bấm "Tiếp tục →" kích hoạt phân đoạn gọi tỉnh dậy sang Màn 2.
             _awaitingHorrorTrigger = true;
             if (statusTitleText != null)
             {
-                statusTitleText.text = "CHIẾN THẮNG!\nĐã vượt qua toàn bộ 2 phòng\nThời gian: " + FormatRunTime(_elapsedRunSeconds);
+                statusTitleText.text = "HOÀN THÀNH MÀN 1!\nĐã vượt qua 2 căn phòng\nTổng thời gian Màn 1: " + FormatRunTime(_elapsedRunSeconds);
             }
             ConfigureStatusButtons(showDay2Button: true, day2Label: "Tiếp tục →", resetLabel: "Chơi lại (Reset)");
         }
@@ -460,6 +461,18 @@ namespace Se7en.UI
                 if (_fakeWinRoutine != null) StopCoroutine(_fakeWinRoutine);
                 _fakeWinRoutine = StartCoroutine(PsychologicalHorrorRevealRoutine());
                 return;
+            }
+
+            // Chỉ giữ đồng hồ cộng dồn khi đang ở Màn 2 và chưa thắng (thử lại sau khi chết);
+            // khi mới bước từ Màn 1 sang Màn 2 hoặc chơi lại sau khi thắng thì reset đồng hồ về 00:00.0.
+            bool keepStageTimer = GameModeController.IsHardMode && (playerHealth == null || !playerHealth.HasWon);
+            if (keepStageTimer)
+            {
+                GameModeController.SaveStageElapsedSeconds(_elapsedRunSeconds);
+            }
+            else
+            {
+                GameModeController.ResetStageTimer();
             }
 
             GameModeController.RequestHardModeForNextLoad();
@@ -521,13 +534,13 @@ namespace Se7en.UI
                     }
                     if (horrorScareText != null)
                     {
-                        horrorScareText.text = "...CÁNH CỬA ĐÓ KHÔNG DẪN RA NGOÀI...";
+                        horrorScareText.text = "...CHƯA TỈNH ĐƯỢC ĐÂU...";
                         horrorScareText.color = new Color(0.95f, 0.92f, 0.90f, 0.95f);
                     }
                 }
                 else if (elapsed < beat2End)
                 {
-                    // --- NHỊP 2: Chớp đỏ-đen hỗn loạn + rung chữ glitch + tiếng rít méo ---
+                    // --- NHỊP 2: Chớp đỏ-đen hỗn loạn + rung chữ gọi tỉnh dậy ---
                     if (!beat2AudioPlayed)
                     {
                         beat2AudioPlayed = true;
@@ -555,7 +568,7 @@ namespace Se7en.UI
 
                     if (horrorScareText != null)
                     {
-                        horrorScareText.text = strobeRed ? "ĐỪNG QUAY LẠI!" : "BẠN VẪN CÒN TRONG LỚP HỌC...";
+                        horrorScareText.text = strobeRed ? "DẬY ĐI!" : "SẮP TRỄ DEADLINE RỒI!";
                         horrorScareText.color = strobeRed
                             ? new Color(1.0f, 0.22f, 0.18f, 1f)
                             : new Color(0.96f, 0.92f, 0.85f, 0.95f);
@@ -563,7 +576,7 @@ namespace Se7en.UI
                 }
                 else
                 {
-                    // --- NHỊP 3: Khóa câu chữ NGÀY 2 + lặng rợn ---
+                    // --- NHỊP 3: Khóa câu gọi tỉnh dậy MÀN 2 ---
                     if (!beat3AudioPlayed)
                     {
                         beat3AudioPlayed = true;
@@ -580,7 +593,7 @@ namespace Se7en.UI
                     }
                     if (horrorScareText != null)
                     {
-                        horrorScareText.text = "NGÀY 2 — TÂM TRÍ RẠN NỨT";
+                        horrorScareText.text = "MÀN 2 — TỈNH DẬY NGAY!";
                         horrorScareText.color = new Color(1.0f, 0.78f, 0.24f, 1f);
                     }
                 }
@@ -611,9 +624,9 @@ namespace Se7en.UI
             if (statusPanel != null) statusPanel.SetActive(true);
             if (statusTitleText != null)
             {
-                statusTitleText.text = "NGÀY 2 — MỌI THỨ ĐÃ HỖN LOẠN\nĐừng tin vào mắt mình... (Ngày 1: " + FormatRunTime(_elapsedRunSeconds) + ")";
+                statusTitleText.text = "BẠN VẪN ĐANG NGỦ QUÊN!\nCả thế giới đang gọi bạn dậy... (Màn 1: " + FormatRunTime(_elapsedRunSeconds) + ")";
             }
-            ConfigureStatusButtons(showDay2Button: true, day2Label: "Bước vào Ngày 2 →", resetLabel: "Về Ngày 1 (Reset)");
+            ConfigureStatusButtons(showDay2Button: true, day2Label: "Chạy để tỉnh dậy →", resetLabel: "Về Màn 1 (Reset)");
             _fakeWinRoutine = null;
         }
 
@@ -659,7 +672,19 @@ namespace Se7en.UI
 
         private void HandleResetClicked()
         {
-            // Mọi nút Reset luôn đưa thẳng về Ngày 1 bình thường đúng đề PDF (không bắt qua Main Menu).
+            // Nếu đang ở Màn 1 và chưa hoàn thành màn (chết hoặc bấm Reset thử lại cùng màn) thì giữ nguyên tổng thời gian Màn 1;
+            // nếu đã hoàn thành màn hoặc đang đổi từ Màn 2 về Màn 1 thì reset đồng hồ về 00:00.0.
+            bool keepStageTimer = !GameModeController.IsHardMode && (playerHealth == null || !playerHealth.HasWon);
+            if (keepStageTimer)
+            {
+                GameModeController.SaveStageElapsedSeconds(_elapsedRunSeconds);
+            }
+            else
+            {
+                GameModeController.ResetStageTimer();
+            }
+
+            // Mọi nút Reset luôn đưa thẳng về Màn 1 bình thường đúng đề PDF (không bắt qua Main Menu).
             GameModeController.RequestNormalModeForNextLoad(showMainMenu: false);
             ReloadCurrentScene();
         }
@@ -801,26 +826,26 @@ namespace Se7en.UI
             {
                 case 0:
                     objectiveText.text = isHard
-                        ? "[Ngày 2] Mở ống gió Phòng 1"
+                        ? "[Màn 2] Mở ống gió Phòng 1"
                         : "Mở ống gió Phòng 1";
                     objectiveText.color = isHard ? hardModeObjectiveColor : new Color(0.92f, 0.96f, 1.0f, 1f);
                     break;
                 case 1:
                     objectiveText.text = isHard
-                        ? "[Ngày 2] Bấm nút Cyan mở cầu P2"
+                        ? "[Màn 2] Bấm nút Cyan mở cầu P2"
                         : "Bấm nút Cyan mở cầu Phòng 2";
                     objectiveText.color = isHard ? hardModeObjectiveColor : new Color(0.22f, 0.91f, 1.0f, 1f);
                     break;
                 case 2:
                     objectiveText.text = isHard
-                        ? "[Ngày 2] Tới Cổng sáng cuối đường"
-                        : "Tới Cổng sáng FINISH";
+                        ? "[Màn 2] Chạy về phía tiếng chuông"
+                        : "Tới Cổng sáng cuối đường";
                     objectiveText.color = isHard ? hardModeObjectiveColor : new Color(1.0f, 0.85f, 0.45f, 1f);
                     break;
                 default:
                     objectiveText.text = isHard
-                        ? "[Ngày 2] Đã thức dậy!"
-                        : "Đã về đích!";
+                        ? "[Màn 2] Đã tỉnh dậy kịp giờ!"
+                        : "Hoàn thành Màn 1!";
                     objectiveText.color = new Color(0.18f, 0.90f, 0.48f, 1f);
                     break;
             }

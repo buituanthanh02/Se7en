@@ -12,7 +12,7 @@ namespace Se7en.CameraSystem
     public class ThirdPersonFreeCamera : MonoBehaviour
     {
         private const string SensitivityPrefKey = "Se7en_MouseSensitivity";
-        private const string HoldLeftPrefKey = "Se7en_HoldLeftToRotate_v2";
+        private const string HoldLeftPrefKey = "Se7en_HoldLeftToRotate_v3";
 
         public static ThirdPersonFreeCamera ActiveInstance { get; private set; }
         public static event Action<bool> OnCameraModeChanged;

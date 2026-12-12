@@ -136,11 +136,11 @@ namespace Se7en.Visuals
                 whiteoutOverlay.color = new Color(1f, 1f, 1f, 0f);
             }
 
-            SetTextContentAndColor(line1Text, "…Tiếng chuông reo.", primaryInkColor, 0f);
-            SetTextContentAndColor(line2Text, "Mình ngủ quên trong lớp. Ngày mai là ngày khai trường.", primaryInkColor, 0f);
+            SetTextContentAndColor(line1Text, "…Tiếng chuông báo thức reo dồn dập.", primaryInkColor, 0f);
+            SetTextContentAndColor(line2Text, "Mình giật mình mở mắt trên bàn làm việc.", primaryInkColor, 0f);
             SetTextContentAndColor(line3Text, "Mình đã tỉnh dậy.", emphasisInkColor, 0f);
-            SetTextContentAndColor(line4Text, "Char9 vẫn đội mũ cao bồi khi bước vào lớp.", epilogueInkColor, 0f);
-            SetTextContentAndColor(line5Text, "PS: Hạn nộp bài là ngày mai — nhớ thức dậy đúng giờ.", epilogueInkColor, 0f);
+            SetTextContentAndColor(line4Text, "Màn hình vẫn đang sáng — bài phải nộp vẫn còn dang dở.", epilogueInkColor, 0f);
+            SetTextContentAndColor(line5Text, "Còn kịp. Bắt tay vào làm nốt bài nộp thôi!", epilogueInkColor, 0f);
 
             // Hướng tiến 2 bước về phía cổng FINISH
             Vector3 walkDir = Vector3.left;
@@ -203,10 +203,10 @@ namespace Se7en.Visuals
                 whiteoutOverlay.color = Color.white;
             }
 
-            // Giai đoạn 2 (1.8s -> 3.0s): Giữ màn trắng 1.2s im lặng tuyệt đối
+            // Giai đoạn 2: Giữ màn trắng im lặng tuyệt đối trước khi 5 dòng kết hiện lên
             if (AudioManager.Instance != null)
             {
-                AudioManager.Instance.SetRuntimeVolumeMultiplier(0.05f);
+                AudioManager.Instance.SetRuntimeVolumeMultiplier(0f);
             }
             yield return WaitUnscaled(silenceHoldDuration);
 

@@ -26,8 +26,11 @@ namespace Se7en.Audio
         private AudioSource _sfxSource;
         private float _masterVolume = 0.85f;
         private float _runtimeVolumeMultiplier = 1f;
+        private AudioClip _alarmClockLoopClip;
+        private AudioClip _alarmWakeBurstClip;
 
         public float MasterVolume => _masterVolume;
+        public AudioClip AlarmClockLoopClip => _alarmClockLoopClip;
 
         private void Awake()
         {
@@ -38,10 +41,16 @@ namespace Se7en.Audio
 
             _masterVolume = PlayerPrefs.GetFloat(VolumePrefKey, 0.85f);
             AudioListener.volume = _masterVolume;
+
+            _alarmClockLoopClip = BuildAlarmClockClip(durationSeconds: 1.20f, ringFraction: 0.62f, clipName: "Procedural_AlarmLoop");
+            _alarmWakeBurstClip = BuildAlarmClockClip(durationSeconds: 1.45f, ringFraction: 0.86f, clipName: "Procedural_AlarmWakeBurst");
         }
 
         private void OnDestroy()
         {
+            if (_alarmClockLoopClip != null) Destroy(_alarmClockLoopClip);
+            if (_alarmWakeBurstClip != null) Destroy(_alarmWakeBurstClip);
+
             if (Instance == this)
             {
                 Instance = null;
@@ -64,10 +73,60 @@ namespace Se7en.Audio
             AudioListener.volume = _masterVolume * _runtimeVolumeMultiplier;
         }
 
-        /// <summary>Tiếng chuông trường thức giấc (tái dùng winClip ở pitch 1.2, không thêm asset mới).</summary>
+        /// <summary>Tiếng chuông báo thức reo dồn dập khi thức giấc cuối Màn 2 (tổng hợp procedural, không cần asset ngoài).</summary>
         public void PlayWakeBell()
         {
-            PlayClip(winClip, 0.95f, 1.20f);
+            if (_alarmWakeBurstClip != null)
+            {
+                PlayClip(_alarmWakeBurstClip, 1.0f, 1.0f);
+            }
+            else
+            {
+                PlayClip(winClip, 0.95f, 1.20f);
+            }
+        }
+
+        /// <summary>
+        /// Tạo âm thanh đồng hồ báo thức chuông đôi kinh điển (reng-reng-reng dồn dập bằng búa gõ 20Hz + hòa âm kim loại).
+        /// </summary>
+        private static AudioClip BuildAlarmClockClip(float durationSeconds, float ringFraction, string clipName)
+        {
+            const int sampleRate = 44100;
+            int totalSamples = Mathf.Max(1, Mathf.RoundToInt(durationSeconds * sampleRate));
+            int ringSamples = Mathf.Clamp(Mathf.RoundToInt(totalSamples * ringFraction), 1, totalSamples);
+            float[] data = new float[totalSamples];
+
+            for (int i = 0; i < totalSamples; i++)
+            {
+                float t = (float)i / sampleRate;
+                if (i >= ringSamples)
+                {
+                    // Đuôi ngân kim loại tắt nhanh trong khoảng nghỉ giữa các hồi chuông
+                    float tailT = (float)(i - ringSamples) / sampleRate;
+                    float tailEnv = Mathf.Exp(-tailT * 26f) * 0.25f;
+                    data[i] = Mathf.Sin(2f * Mathf.PI * 2380f * t) * tailEnv;
+                    continue;
+                }
+
+                // Nhịp búa gõ chuông báo thức (~20 nhịp/giây), tạo cảm giác "reng-reng-reng" rất rõ
+                float hammerPhase = (t * 20f) % 1f;
+                float strikeEnv = Mathf.Exp(-hammerPhase * 6.5f);
+                float overallFadeIn = Mathf.Clamp01(t / 0.015f);
+                float overallFadeOut = Mathf.Clamp01((ringSamples - i) / (sampleRate * 0.03f));
+
+                // Các hòa âm đặc trưng của chuông đồng hồ báo thức kim loại
+                float bell =
+                    Mathf.Sin(2f * Mathf.PI * 2380f * t) * 0.48f +
+                    Mathf.Sin(2f * Mathf.PI * 3560f * t) * 0.28f +
+                    Mathf.Sin(2f * Mathf.PI * 4890f * t) * 0.16f +
+                    Mathf.Sin(2f * Mathf.PI * 1190f * t) * 0.08f;
+
+                data[i] = Mathf.Clamp(bell * (0.28f + 0.72f * strikeEnv) * overallFadeIn * overallFadeOut * 0.62f, -0.95f, 0.95f);
+            }
+
+            AudioClip clip = AudioClip.Create(clipName, totalSamples, 1, sampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         public void PlayPromptPop() => PlayClip(promptPopClip, 0.45f, Random.Range(0.97f, 1.05f));

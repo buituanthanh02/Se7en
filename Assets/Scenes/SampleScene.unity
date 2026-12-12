@@ -3711,12 +3711,12 @@ MonoBehaviour:
   textShadow: {fileID: 1584553325}
   chalkPatchImage: {fileID: 77180902}
   skewEffect: {fileID: 1584553324}
-  day1Message: "\u0110\xE2y l\xE0 ng\xF4i tr\u01B0\u1EDDng c\u1EE7a m\xECnh \u2014
-    nh\u01B0ng m\u1ECDi th\u1EE9 l\u1EDBn h\u01A1n trong k\xFD \u1EE9c."
+  day1Message: "Sao l\u1EA1i m\u01A1 th\u1EA5y l\u1EDBp h\u1ECDc c\u0169 th\u1EBF
+    n\xE0y? Ngo\xE0i kia b\xE0i v\u1EABn c\xF2n dang d\u1EDF..."
   day1Color: {r: 1, g: 0.957, b: 0.878, a: 0.92}
   day1PatchAlpha: 0.28
-  day2Message: "Ng\xF4i tr\u01B0\u1EDDng \u0111ang thay \u0111\u1ED5i \u0111\u1EC3
-    gi\u1EEF m\xECnh l\u1EA1i."
+  day2Message: "M\u1ECCI TH\u1EE8 \u0110ANG RUNG L\u1EAEC \u0110\u1EC2 G\u1ECCI M\xCCNH
+    T\u1EC8NH D\u1EACY!"
   day2Color: {r: 1, g: 0.231, b: 0.188, a: 0.98}
   day2OutlineColor: {r: 0, g: 0, b: 0, a: 0.98}
   day2PatchAlpha: 0.3
@@ -4436,6 +4436,7 @@ Transform:
   - {fileID: 1252460318}
   - {fileID: 1260025696}
   - {fileID: 1716027959}
+  - {fileID: 1411605954}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &243250633
@@ -4992,8 +4993,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "V\u01B0\u1EE3t 2 c\u0103n ph\xF2ng \xB7 N\xE9 b\u1EABy \xB7 Tho\xE1t kh\u1ECFi
-    \u1ED1ng th\xF4ng gi\xF3"
+  m_Text: "V\u01B0\u1EE3t 2 c\u0103n ph\xF2ng \xB7 T\u1EC9nh d\u1EADy tr\u01B0\u1EDBc
+    gi\u1EDD n\u1ED9p b\xE0i"
 --- !u!222 &311200371
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6132,8 +6133,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "PS: H\u1EA1n n\u1ED9p b\xE0i l\xE0 ng\xE0y mai \u2014 nh\u1EDB th\u1EE9c
-    d\u1EADy \u0111\xFAng gi\u1EDD."
+  m_Text: "C\xF2n k\u1ECBp. B\u1EAFt tay v\xE0o l\xE0m n\u1ED1t b\xE0i n\u1ED9p th\xF4i!"
 --- !u!114 &412973307
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13710,8 +13710,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.08
-  m_Text: "C\xE1nh c\u1ED5ng s\xE1ng \u1EDF cu\u1ED1i \u0111\u01B0\u1EDDng... \u0111\xF3
-    l\xE0 l\u1ED1i \u0111\u1EC3 m\xECnh t\u1EC9nh d\u1EADy."
+  m_Text: "Ph\xEDa tr\u01B0\u1EDBc c\xF3 \xE1nh s\xE1ng... b\u01B0\u1EDBc qua \u0111\xF3
+    ch\u1EAFc m\xECnh s\u1EBD t\u1EC9nh l\u1EA1i."
 --- !u!222 &611101163
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13842,8 +13842,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "Char9 v\u1EABn \u0111\u1ED9i m\u0169 cao b\u1ED3i khi b\u01B0\u1EDBc v\xE0o
-    l\u1EDBp."
+  m_Text: "M\xE0n h\xECnh v\u1EABn \u0111ang s\xE1ng \u2014 b\xE0i ph\u1EA3i n\u1ED9p
+    v\u1EABn c\xF2n dang d\u1EDF."
 --- !u!1 &622533495
 GameObject:
   m_ObjectHideFlags: 0
@@ -14026,8 +14026,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.08
-  m_Text: "Chu\xF4ng s\u1EAFp reo. M\xECnh ph\u1EA3i t\xECm \u0111\u01B0\u1EDDng
-    ra tr\u01B0\u1EDBc khi tr\u1EDDi s\xE1ng."
+  m_Text: "C\xF3 ti\u1EBFng b\xE1o th\u1EE9c rung r\u1EA5t kh\u1EBD \u0111\xE2u \u0111\xF3
+    ngo\xE0i kia..."
 --- !u!222 &629008057
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -15730,7 +15730,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "M\u1ED9t gi\u1EA5c m\u01A1 tr\u01B0\u1EDBc ng\xE0y khai tr\u01B0\u1EDDng."
+  m_Text: "Ch\u1EC9 ch\u1EE3p m\u1EAFt n\u0103m ph\xFAt th\xF4i..."
 --- !u!222 &713947454
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -18118,8 +18118,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.28
-  m_Text: "M\xECnh ng\u1EE7 qu\xEAn trong l\u1EDBp. Ng\xE0y mai l\xE0 ng\xE0y khai
-    tr\u01B0\u1EDDng."
+  m_Text: "M\xECnh gi\u1EADt m\xECnh m\u1EDF m\u1EAFt tr\xEAn b\xE0n l\xE0m vi\u1EC7c."
 --- !u!114 &883433792
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19412,12 +19411,12 @@ MonoBehaviour:
   textShadow: {fileID: 611101165}
   chalkPatchImage: {fileID: 588079768}
   skewEffect: {fileID: 611101164}
-  day1Message: "C\xE1nh c\u1ED5ng s\xE1ng \u1EDF cu\u1ED1i \u0111\u01B0\u1EDDng...
-    \u0111\xF3 l\xE0 l\u1ED1i \u0111\u1EC3 m\xECnh t\u1EC9nh d\u1EADy."
+  day1Message: "Ph\xEDa tr\u01B0\u1EDBc c\xF3 \xE1nh s\xE1ng... b\u01B0\u1EDBc qua
+    \u0111\xF3 ch\u1EAFc m\xECnh s\u1EBD t\u1EC9nh l\u1EA1i."
   day1Color: {r: 1, g: 0.957, b: 0.878, a: 0.92}
   day1PatchAlpha: 0.28
-  day2Message: "C\xC1NH C\u1ED4NG S\xC1NG \u1EDE CU\u1ED0I \u0110\u01AF\u1EDCNG.
-    \u0110\u1EEANG QUAY L\u1EA0I."
+  day2Message: "C\xC1NH C\u1ED4NG S\xC1NG KIA L\xC0 L\u1ED0I TH\u1EE8C D\u1EACY.
+    CH\u1EA0Y NGAY \u0110I!"
   day2Color: {r: 1, g: 0.231, b: 0.188, a: 0.98}
   day2OutlineColor: {r: 0, g: 0, b: 0, a: 0.98}
   day2PatchAlpha: 0.3
@@ -20858,8 +20857,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.08
-  m_Text: "M\xECnh ng\u1EE7 qu\xEAn trong l\u1EDBp... Ng\xE0y mai l\xE0 ng\xE0y khai
-    tr\u01B0\u1EDDng."
+  m_Text: "Ch\u1EBFt r\u1ED3i... m\xECnh ch\u1EC9 \u0111\u1ECBnh ch\u1EE3p m\u1EAFt
+    n\u0103m ph\xFAt gi\u1EEFa l\xFAc l\xE0m b\xE0i..."
 --- !u!222 &1098353889
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -22537,7 +22536,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.28
-  m_Text: "\u2026Ti\u1EBFng chu\xF4ng reo."
+  m_Text: "\u2026Ti\u1EBFng chu\xF4ng b\xE1o th\u1EE9c reo d\u1ED3n d\u1EADp."
 --- !u!114 &1229216285
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25289,6 +25288,154 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1403747778}
   m_CullTransparentMesh: 1
+--- !u!1 &1411605953
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1411605954}
+  - component: {fileID: 1411605956}
+  - component: {fileID: 1411605955}
+  m_Layer: 0
+  m_Name: Day2AlarmBell
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1411605954
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1411605953}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 243250632}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1411605955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1411605953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47991de4923d0e7459432b019f33616d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  finishGoalTarget: {fileID: 708742906}
+  room2BoundaryX: 17.5
+  vent2TunnelMinZ: 14
+  minVolume: 0.09
+  maxVolume: 0.92
+  proximityExponent: 1.75
+  volumeLerpSpeed: 5
+--- !u!82 &1411605956
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1411605953}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1415753866
 GameObject:
   m_ObjectHideFlags: 0
@@ -28134,8 +28281,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.08
-  m_Text: "\u0110\xE2y l\xE0 ng\xF4i tr\u01B0\u1EDDng c\u1EE7a m\xECnh \u2014 nh\u01B0ng
-    m\u1ECDi th\u1EE9 l\u1EDBn h\u01A1n trong k\xFD \u1EE9c."
+  m_Text: "Sao l\u1EA1i m\u01A1 th\u1EA5y l\u1EDBp h\u1ECDc c\u0169 th\u1EBF n\xE0y?
+    Ngo\xE0i kia b\xE0i v\u1EABn c\xF2n dang d\u1EDF..."
 --- !u!222 &1584553323
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -28470,12 +28617,12 @@ MonoBehaviour:
   textShadow: {fileID: 1098353891}
   chalkPatchImage: {fileID: 1347201462}
   skewEffect: {fileID: 1098353890}
-  day1Message: "M\xECnh ng\u1EE7 qu\xEAn trong l\u1EDBp... Ng\xE0y mai l\xE0 ng\xE0y
-    khai tr\u01B0\u1EDDng."
+  day1Message: "Ch\u1EBFt r\u1ED3i... m\xECnh ch\u1EC9 \u0111\u1ECBnh ch\u1EE3p m\u1EAFt
+    n\u0103m ph\xFAt gi\u1EEFa l\xFAc l\xE0m b\xE0i..."
   day1Color: {r: 1, g: 0.957, b: 0.878, a: 0.92}
   day1PatchAlpha: 0.28
-  day2Message: "\u0110\xE2y kh\xF4ng c\xF2n l\xE0 gi\u1EA5c m\u01A1 n\u1EEFa... \u0111\xE2y
-    l\xE0 \xE1c m\u1ED9ng."
+  day2Message: "D\u1EACY \u0110I! CHU\xD4NG B\xC1O TH\u1EE8C \u0110ANG REO NGO\xC0I
+    KIA!"
   day2Color: {r: 1, g: 0.231, b: 0.188, a: 0.98}
   day2OutlineColor: {r: 0, g: 0, b: 0, a: 0.98}
   day2PatchAlpha: 0.3
@@ -29339,9 +29486,9 @@ MonoBehaviour:
   epilogueInkColor: {r: 0.204, g: 0.251, b: 0.278, a: 0.94}
   autoWalkDuration: 0.6
   autoWalkSpeed: 2.1
-  whiteoutFadeDuration: 1.5
-  bellTriggerTime: 1.25
-  silenceHoldDuration: 0.85
+  whiteoutFadeDuration: 1.75
+  bellTriggerTime: 0.65
+  silenceHoldDuration: 0.65
   lineStaggerInterval: 0.85
   finalLineHoldDuration: 1.45
   settledWhiteAlpha: 0.35
@@ -29754,12 +29901,12 @@ MonoBehaviour:
   textShadow: {fileID: 629008059}
   chalkPatchImage: {fileID: 589557971}
   skewEffect: {fileID: 629008058}
-  day1Message: "Chu\xF4ng s\u1EAFp reo. M\xECnh ph\u1EA3i t\xECm \u0111\u01B0\u1EDDng
-    ra tr\u01B0\u1EDBc khi tr\u1EDDi s\xE1ng."
+  day1Message: "C\xF3 ti\u1EBFng b\xE1o th\u1EE9c rung r\u1EA5t kh\u1EBD \u0111\xE2u
+    \u0111\xF3 ngo\xE0i kia..."
   day1Color: {r: 1, g: 0.957, b: 0.878, a: 0.92}
   day1PatchAlpha: 0.28
-  day2Message: "Ti\u1EBFng chu\xF4ng \u0111\xE3 reo \u2014 t\u1EA1i sao m\xECnh v\u1EABn
-    ch\u01B0a t\u1EC9nh?"
+  day2Message: "KH\xD4NG C\xD2N TH\u1EDCI GIAN N\u1EEEA \u2014 B\xC0I N\u1ED8P V\u1EAAN
+    CH\u01AFA XONG!"
   day2Color: {r: 1, g: 0.231, b: 0.188, a: 0.98}
   day2OutlineColor: {r: 0, g: 0, b: 0, a: 0.98}
   day2PatchAlpha: 0.3
@@ -30200,18 +30347,18 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 39
+    m_FontSize: 48
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 48
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "SE7EN: L\u1EDAP H\u1ECCC K\u1EF2 B\xCD"
+  m_Text: "GI\u1EA4C M\u01A0"
 --- !u!222 &1752097286
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -32044,7 +32191,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 22
+    m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -32055,7 +32202,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Gi\u1EEF chu\u1ED9t tr\xE1i \u0111\u1EC3 xoay cam (\u0110\u1EC1 g\u1ED1c)"
+  m_Text: "Chu\u1ED9t tr\xE1i xoay & t\u01B0\u01A1ng t\xE1c (T\u1EAFt = 360\xB0 +
+    F)"
 --- !u!222 &1952652189
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -21,8 +21,32 @@ namespace Se7en.Visuals
         [Tooltip("Tọa độ X phân tách Phòng 1 và Phòng 2.")]
         [SerializeField] private float room2BoundaryX = 17.5f;
 
-        [Tooltip("Tọa độ Z của cửa Vent 2 bước vào hành lang về Cổng sáng.")]
-        [SerializeField] private float vent2TunnelMinZ = 14.0f;
+        [Tooltip("Tọa độ Z bắt đầu tuyến Phòng 1, tại khu spawn.")]
+        [SerializeField] private float room1StartZ = 5.2f;
+
+        [Tooltip("Tọa độ Z kết thúc tuyến Phòng 1, tại cửa Vent 1.")]
+        [SerializeField] private float room1EndZ = -8.4f;
+
+        [Tooltip("Tọa độ Z bắt đầu tuyến Phòng 2, tại khu nút Cyan.")]
+        [SerializeField] private float room2StartZ = -18.0f;
+
+        [Tooltip("Tọa độ Z kết thúc tuyến Phòng 2, tại cửa Vent 2.")]
+        [SerializeField] private float room2EndZ = 14.3f;
+
+        [Tooltip("Ngưỡng Z tối thiểu để nhận diện người chơi đang ở trong hành lang Vent 2 (mép nam ống gió ~12.7m, bắc Phòng 1 ~10.0m).")]
+        [SerializeField] private float vent2TunnelMinZ = 12.5f;
+
+        [Tooltip("Tiến độ tuyến khi rời Phòng 1.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float room1EndProgress = 0.22f;
+
+        [Tooltip("Tiến độ tuyến khi rời Phòng 2 và vào hành lang Vent 2.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float room2EndProgress = 0.58f;
+
+        [Tooltip("Khoảng đệm X sau cổng dùng để kết thúc tiến độ hành lang ở 100%.")]
+        [Min(0f)]
+        [SerializeField] private float goalXOffset = 1.5f;
 
         [Tooltip("Âm lượng nhỏ nhất khi đứng ở đầu Phòng 1 Màn 2.")]
         [Range(0f, 0.4f)]
@@ -131,23 +155,23 @@ namespace Se7en.Visuals
         /// </summary>
         private float ComputeRouteProgress(Vector3 playerPos, Vector3 goalPos)
         {
-            // Giai đoạn 3: Đã chui qua Vent 2 về phía Cổng sáng (x < room2BoundaryX và z >= vent2TunnelMinZ) -> 0.58 .. 1.00
+            // Giai đoạn 3: Đã chui qua Vent 2 về phía Cổng sáng (x < room2BoundaryX và z >= vent2TunnelMinZ) -> room2EndProgress .. 1.00
             if (playerPos.x < room2BoundaryX && playerPos.z >= vent2TunnelMinZ)
             {
-                float tunnelT = Mathf.InverseLerp(room2BoundaryX, goalPos.x + 1.5f, playerPos.x);
-                return Mathf.Lerp(0.58f, 1.00f, Mathf.Clamp01(tunnelT));
+                float tunnelT = Mathf.InverseLerp(room2BoundaryX, goalPos.x + goalXOffset, playerPos.x);
+                return Mathf.Lerp(room2EndProgress, 1.00f, Mathf.Clamp01(tunnelT));
             }
 
-            // Giai đoạn 2: Đang ở Phòng 2 chạy từ nút Cyan (z ~ -18) lên cửa Vent 2 (z ~ 14.3) -> 0.22 .. 0.58
+            // Giai đoạn 2: Đang ở Phòng 2 chạy từ nút Cyan lên cửa Vent 2.
             if (playerPos.x >= room2BoundaryX)
             {
-                float room2T = Mathf.InverseLerp(-18.0f, 14.3f, playerPos.z);
-                return Mathf.Lerp(0.22f, 0.58f, Mathf.Clamp01(room2T));
+                float room2T = Mathf.InverseLerp(room2StartZ, room2EndZ, playerPos.z);
+                return Mathf.Lerp(room1EndProgress, room2EndProgress, Mathf.Clamp01(room2T));
             }
 
-            // Giai đoạn 1: Đang ở Phòng 1 từ tủ đồ spawn (z ~ 5.2) sang cửa Vent 1 (x ~ 12, z ~ -8.4) -> 0.00 .. 0.22
-            float room1T = Mathf.InverseLerp(5.2f, -8.4f, playerPos.z);
-            return Mathf.Lerp(0.00f, 0.22f, Mathf.Clamp01(room1T));
+            // Giai đoạn 1: Đang ở Phòng 1 từ tủ đồ spawn sang cửa Vent 1.
+            float room1T = Mathf.InverseLerp(room1StartZ, room1EndZ, playerPos.z);
+            return Mathf.Lerp(0.00f, room1EndProgress, Mathf.Clamp01(room1T));
         }
 
         private void OnDisable()

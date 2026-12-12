@@ -46,7 +46,7 @@ namespace Se7en.Visuals
         [Min(0.5f)]
         [SerializeField] private float whiteoutFadeDuration = 1.50f;
 
-        [Tooltip("Thời điểm giảm volume về 30% và vang tiếng chuông trường (giây).")]
+        [Tooltip("Thời điểm phát chuông báo thức thức giấc trong đoạn fade trắng (giây).")]
         [Min(0.5f)]
         [SerializeField] private float bellTriggerTime = 1.25f;
 
@@ -69,11 +69,16 @@ namespace Se7en.Visuals
         private Coroutine _sequenceRoutine;
         private bool _isPlaying;
 
+        private Text[] _lineTexts;
+        private float[] _lineStartAlphas;
+
         public bool IsPlaying => _isPlaying;
         public float LastCompletedDuration { get; private set; }
 
         private void Awake()
         {
+            _lineTexts = new[] { line1Text, line2Text, line3Text, line4Text, line5Text };
+            _lineStartAlphas = new float[_lineTexts.Length];
             HideVisualsImmediate();
         }
 
@@ -154,7 +159,7 @@ namespace Se7en.Visuals
                 }
             }
 
-            // Giai đoạn 1 (0 -> 1.8s): 0.6s Char9 tự tiến 2 bước + fade trắng 0 -> 1 + giảm volume về 30% trong 1.5s + phát chuông
+            // Giai đoạn 1 (0 -> fadeDur): 0.6s Char9 tự tiến 2 bước + fade trắng + giảm volume + phát chuông
             float elapsed = 0f;
             bool bellPlayed = false;
             float fadeDur = Mathf.Max(0.4f, whiteoutFadeDuration);
@@ -293,11 +298,9 @@ namespace Se7en.Visuals
 
         private IEnumerator FadeOutAllLinesRoutine(float fadeOut)
         {
-            Text[] lines = new Text[] { line1Text, line2Text, line3Text, line4Text, line5Text };
-            float[] startAlphas = new float[lines.Length];
-            for (int i = 0; i < lines.Length; i++)
+            for (int i = 0; i < _lineTexts.Length; i++)
             {
-                startAlphas[i] = lines[i] != null ? lines[i].color.a : 0f;
+                _lineStartAlphas[i] = _lineTexts[i] != null ? _lineTexts[i].color.a : 0f;
             }
 
             float duration = Mathf.Max(0.05f, fadeOut);
@@ -306,9 +309,9 @@ namespace Se7en.Visuals
             {
                 t += Time.unscaledDeltaTime;
                 float k = 1f - Mathf.Clamp01(t / duration);
-                for (int i = 0; i < lines.Length; i++)
+                for (int i = 0; i < _lineTexts.Length; i++)
                 {
-                    if (lines[i] != null) SetTextAlpha(lines[i], startAlphas[i] * k);
+                    if (_lineTexts[i] != null) SetTextAlpha(_lineTexts[i], _lineStartAlphas[i] * k);
                 }
                 yield return null;
             }

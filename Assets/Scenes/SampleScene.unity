@@ -25547,10 +25547,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   finishGoalTarget: {fileID: 708742906}
   room2BoundaryX: 17.5
-  vent2TunnelMinZ: 14
+  room1StartZ: 5.2
+  room1EndZ: -8.4
+  room2StartZ: -18
+  room2EndZ: 14.3
+  vent2TunnelMinZ: 12.5
+  room1EndProgress: 0.22
+  room2EndProgress: 0.58
+  goalXOffset: 1.5
   minVolume: 0.09
-  maxVolume: 0.92
-  proximityExponent: 1.75
+  maxVolume: 0.94
+  proximityExponent: 1.65
   volumeLerpSpeed: 5
 --- !u!82 &1411605956
 AudioSource:
